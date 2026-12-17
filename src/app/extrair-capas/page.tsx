@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { db } from "@/firebase";
 import { collection, getDocs, updateDoc, doc } from "firebase/firestore";
 
@@ -370,7 +371,7 @@ export default function ExtrairCapasPage() {
 
       {concluido && (
         <div style={{ marginTop: "30px", textAlign: "center" }}>
-          <a
+          <Link
             href="/livros"
             style={{
               display: "inline-block",
@@ -383,7 +384,7 @@ export default function ExtrairCapasPage() {
             }}
           >
             Ver Livros com Capas Originais no Catálogo →
-          </a>
+          </Link>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "sabedoria-digital-v1";
+const CACHE_NAME = "sabedoria-digital-v2";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",
@@ -44,8 +44,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Skip Next.js dev server hot module reloading and external API calls if necessary
-  if (url.pathname.includes("/_next/webpack-hmr") || url.protocol.startsWith("chrome-extension")) {
+  // Ignore third-party APIs, Next.js dev HMR, and internal API endpoints
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.includes("/_next/webpack-hmr")
+  ) {
     return;
   }
 

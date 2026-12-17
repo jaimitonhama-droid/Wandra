@@ -4,8 +4,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { IconBook, IconStar, IconPlay } from "@/components/Icons";
 
-import { use } from "react";
-
 import { getPlaylistVideos } from "@/services/youtube";
 
 // Base de dados das Playlists reais (copiado de aula/[aulaId]/page.tsx)
@@ -16,7 +14,7 @@ const cursosDB: Record<string, any> = {
     youtubeId: "d3f6dgIAInI",
     instrutor: "Prof. António Mahumane",
     categoria: "Negócios",
-    preco: "1.200 MT",
+    preco: "950 MT",
     duracao: "8h 30min",
     aulas: 42,
     alunos: 1234,
@@ -35,7 +33,7 @@ const cursosDB: Record<string, any> = {
     youtubeId: "o05s1jny60A",
     instrutor: "Prof. António Mahumane",
     categoria: "Negócios",
-    preco: "1.200 MT",
+    preco: "950 MT",
     duracao: "6h 00min",
     aulas: 15,
     alunos: 850,
@@ -208,8 +206,11 @@ export default async function CursoDetailPage({ params }: { params: Promise<{ id
               >
                 {cursoMock.preco}
               </h2>
-              <button
+              <Link
+                href={`/checkout?cursoId=${cursoMock.id}`}
                 style={{
+                  display: "block",
+                  textAlign: "center",
                   width: "100%",
                   padding: "16px",
                   background: "linear-gradient(135deg, #2563eb, #4a9eff)",
@@ -217,14 +218,13 @@ export default async function CursoDetailPage({ params }: { params: Promise<{ id
                   fontWeight: 700,
                   fontSize: "1.1rem",
                   borderRadius: "12px",
-                  border: "none",
-                  cursor: "pointer",
+                  textDecoration: "none",
                   marginBottom: "16px",
                   boxShadow: "0 10px 20px rgba(37, 99, 235, 0.2)",
                 }}
               >
                 Comprar Agora
-              </button>
+              </Link>
               
               <Link 
                 href={`/cursos/${cursoMock.id}/aula/${cursoMock.id === 'PLuAV1DdzdhUZuNioOkcUsCy_vP1PQaRfH' ? 'd3f6dgIAInI' : cursoMock.id === 'PLnZYFysZKTEw3rpytHVDTo5ph-DbfjjBS' ? 'o05s1jny60A' : 'a1'}`}
@@ -243,10 +243,10 @@ export default async function CursoDetailPage({ params }: { params: Promise<{ id
                   marginBottom: "16px",
                 }}
               >
-                ▶ Assistir Aula de Demonstração
+                ▶ Entrar na Sala de Aula
               </Link>
               <p style={{ textAlign: "center", color: "#5a6a7a", fontSize: "0.8rem" }}>
-                Pagamento seguro via Netshop / M-Pesa / E-Mola.
+                Pagamento seguro via M-Pesa / e-Mola.
                 Acesso imediato e vitalício.
               </p>
             </div>

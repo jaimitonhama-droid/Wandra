@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { collection, query, where, getDocs, doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/services/firebase";
-import { IconHome, IconLogOut, IconSettings, IconClose, IconBook, IconEbook, IconVideo, IconCheck } from "@/components/Icons";
+import { IconClose } from "@/components/Icons";
 
 interface MaterialItem {
   id: string;
@@ -35,10 +35,8 @@ export default function MinhaContaPage() {
   const [menuAtivo, setMenuAtivo] = useState<MenuAluno>("painel");
   const [sidebarAberto, setSidebarAberto] = useState(false);
 
-  // Dados do usuário
-  const [userData, setUserData] = useState<any>(null);
   const [livrosEbooks, setLivrosEbooks] = useState<MaterialItem[]>([]);
-  const [loadingDados, setLoadingDados] = useState(true);
+  const [materiaisCompradosIds, setMateriaisCompradosIds] = useState<string[]>([]);
 
   // Cursos da plataforma
   const cursosDisponiveis: CursoItem[] = [
@@ -57,7 +55,7 @@ export default function MinhaContaPage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (!currentUser) {
-        router.push("/entrar");
+        router.push("/entrar?redirect=/minha-conta");
         return;
       }
 
@@ -65,19 +63,41 @@ export default function MinhaContaPage() {
       setLoadingUser(false);
 
       try {
-        setLoadingDados(true);
-        const userDocRef = doc(db, "usuarios", currentUser.uid);
-        const userSnap = await getDoc(userDocRef);
-        if (userSnap.exists()) {
-          setUserData(userSnap.data());
+        try {
+          const userDocRef = doc(db, "usuarios", currentUser.uid);
+          await getDoc(userDocRef);
+        } catch {
+          // Perfil opcional
         }
 
-        const comprasQuery = query(
-          collection(db, "compras"),
-          where("usuarioId", "==", currentUser.uid)
-        );
-        const comprasSnap = await getDocs(comprasQuery);
-        const idsComprados = comprasSnap.docs.map((d) => d.data().materialId);
+        const [comprasSnap, vendasSnap] = await Promise.all([
+          getDocs(
+            query(
+              collection(db, "compras"),
+              where("usuarioId", "==", currentUser.uid)
+            )
+          ),
+          getDocs(
+            query(
+              collection(db, "vendas"),
+              where("usuarioId", "==", currentUser.uid),
+              where("status", "==", "aprovado")
+            )
+          ),
+        ]);
+
+        const idsSet = new Set<string>();
+        comprasSnap.docs.forEach((d) => {
+          const matId = d.data()?.materialId;
+          if (matId) idsSet.add(matId);
+        });
+        vendasSnap.docs.forEach((d) => {
+          const matId = d.data()?.materialId;
+          if (matId) idsSet.add(matId);
+        });
+
+        const idsComprados = Array.from(idsSet);
+        setMateriaisCompradosIds(idsComprados);
 
         if (idsComprados.length > 0) {
           const materiaisSnap = await getDocs(collection(db, "livros"));
@@ -90,8 +110,6 @@ export default function MinhaContaPage() {
         }
       } catch (err) {
         console.error("Erro ao carregar dados do aluno:", err);
-      } finally {
-        setLoadingDados(false);
       }
     });
 
@@ -415,7 +433,9 @@ export default function MinhaContaPage() {
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {cursosDisponiveis.map((curso) => (
+                  {cursosDisponiveis.map((curso) => {
+                    const liberado = materiaisCompradosIds.includes(curso.id);
+                    return (
                     <div
                       key={curso.id}
                       className="p-4 rounded-xl bg-[#0d1320] border border-white/5 flex items-center justify-between gap-4"
@@ -432,17 +452,20 @@ export default function MinhaContaPage() {
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-xs font-bold text-white truncate">{curso.titulo}</h4>
-                          <span className="text-[10px] text-emerald-400">✓ Acesso Liberado</span>
+                          <span className={`text-[10px] ${liberado ? "text-emerald-400" : "text-[#9baab8]"}`}>
+                            {liberado ? "✓ Acesso Liberado" : "Disponível na loja"}
+                          </span>
                         </div>
                       </div>
                       <Link
-                        href={`/cursos/${curso.id}/aula/${curso.youtubeId}`}
+                        href={liberado ? `/cursos/${curso.id}/aula/${curso.youtubeId}` : `/cursos/${curso.id}`}
                         className="px-3 py-1.5 rounded-lg bg-[#c9a84c] text-black text-xs font-bold hover:brightness-110 shrink-0 text-decoration-none"
                       >
-                        Assistir
+                        {liberado ? "Assistir" : "Ver Curso"}
                       </Link>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               </div>
             </div>
@@ -496,7 +519,7 @@ export default function MinhaContaPage() {
                   <span className="text-3xl block mb-2">📖</span>
                   <h3 className="text-sm font-bold text-white mb-1">Nenhum livro digital adquirido</h3>
                   <p className="text-xs text-[#9baab8] max-w-sm mx-auto mb-4">
-                    Explore os livros de Negócios e Desenvolvimento Pessoal na nossa livraria.
+                    Explore todas as categorias de livros disponíveis na nossa livraria digital.
                   </p>
                   <Link
                     href="/livros"
@@ -580,7 +603,9 @@ export default function MinhaContaPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {cursosDisponiveis.map((curso) => (
+                {cursosDisponiveis.map((curso) => {
+                  const liberado = materiaisCompradosIds.includes(curso.id);
+                  return (
                   <div
                     key={curso.id}
                     className="p-5 rounded-2xl bg-[#0d1320] border border-white/10 hover:border-[#c9a84c]/30 transition-all flex flex-col justify-between"
@@ -601,7 +626,7 @@ export default function MinhaContaPage() {
                         </div>
                       </div>
                       <span className="text-[10px] font-bold text-[#c9a84c] uppercase tracking-wider">
-                        Vídeo-Aulas Liberadas
+                        {liberado ? "Vídeo-Aulas Liberadas" : "Curso em Vídeo"}
                       </span>
                       <h3 className="text-sm font-bold text-white mt-1 mb-1">
                         {curso.titulo}
@@ -612,18 +637,19 @@ export default function MinhaContaPage() {
                     </div>
 
                     <div className="mt-5 pt-3 border-t border-white/5 flex items-center justify-between">
-                      <span className="text-xs text-emerald-400 font-semibold">
-                        ✓ Inscrição Ativa
+                      <span className={`text-xs font-semibold ${liberado ? "text-emerald-400" : "text-[#9baab8]"}`}>
+                        {liberado ? "✓ Inscrição Ativa" : "Acesso sob aquisição"}
                       </span>
                       <Link
-                        href={`/cursos/${curso.id}/aula/${curso.youtubeId}`}
+                        href={liberado ? `/cursos/${curso.id}/aula/${curso.youtubeId}` : `/cursos/${curso.id}`}
                         className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#c9a84c] to-[#b8902a] text-black text-xs font-bold hover:brightness-110 shadow-sm text-decoration-none"
                       >
-                        Abrir Sala de Aula →
+                        {liberado ? "Abrir Sala de Aula →" : "Ver Detalhes →"}
                       </Link>
                     </div>
                   </div>
-                ))}
+                );
+                })}
               </div>
             </div>
           )}

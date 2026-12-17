@@ -58,7 +58,6 @@ const NAV_ITEMS = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<string | null>(null);
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: "#080c14", fontFamily: "var(--font-inter, sans-serif)" }}>

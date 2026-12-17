@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { IconBook } from "@/components/Icons";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -102,8 +101,8 @@ export default function Footer() {
             {[
               { label: "Criar Conta", href: "/criar-conta" },
               { label: "Entrar", href: "/entrar" },
-              { label: "Minha Biblioteca", href: "/biblioteca" },
-              { label: "Meus Cursos", href: "/meus-cursos" },
+              { label: "Minha Biblioteca", href: "/minha-conta" },
+              { label: "Meus Cursos", href: "/cursos" },
             ].map((item) => (
               <Link
                 key={item.label}
@@ -123,10 +122,10 @@ export default function Footer() {
               Suporte
             </h4>
             {[
-              { label: "Sobre Nós", href: "/sobre" },
-              { label: "Contacto", href: "/contacto" },
-              { label: "Termos de Uso", href: "/termos" },
-              { label: "Política de Privacidade", href: "/privacidade" },
+              { label: "Explorar Categorias", href: "/#categorias" },
+              { label: "Depoimentos", href: "/#depoimentos" },
+              { label: "Garantia e Segurança", href: "/#confianca" },
+              { label: "Painel do Aluno", href: "/minha-conta" },
             ].map((item) => (
               <Link
                 key={item.label}
@@ -158,7 +157,7 @@ export default function Footer() {
           </p>
           <p style={{ color: "#5a6a7a", fontSize: "0.82rem" }}>
             Pagamentos seguros via{" "}
-            <span style={{ color: "#c9a84c", fontWeight: 600 }}>Netshop</span>
+            <span style={{ color: "#c9a84c", fontWeight: 600 }}>M-Pesa & e-Mola</span>
           </p>
         </div>
       </div>

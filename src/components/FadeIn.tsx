@@ -19,23 +19,43 @@ export default function FadeIn({
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    let revealTimer: ReturnType<typeof setTimeout> | undefined;
+    const node = ref.current;
+    const cappedDelay = Math.min(Math.max(delay, 0), 300);
+
+    // Garantia de fallback caso IntersectionObserver não dispare em algum viewport
+    const safetyTimer = setTimeout(() => setVisible(true), cappedDelay + 700);
+
+    if (!node || typeof IntersectionObserver === "undefined") {
+      revealTimer = setTimeout(() => setVisible(true), cappedDelay);
+      return () => {
+        clearTimeout(safetyTimer);
+        if (revealTimer) clearTimeout(revealTimer);
+      };
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => setVisible(true), delay);
+          revealTimer = setTimeout(() => setVisible(true), cappedDelay);
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.01, rootMargin: "150px 0px" }
     );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(safetyTimer);
+      if (revealTimer) clearTimeout(revealTimer);
+    };
   }, [delay]);
 
   const transforms: Record<string, string> = {
-    up: "translateY(36px)",
-    left: "translateX(-36px)",
-    right: "translateX(36px)",
+    up: "translateY(24px)",
+    left: "translateX(-24px)",
+    right: "translateX(24px)",
   };
 
   return (
@@ -45,7 +65,7 @@ export default function FadeIn({
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translate(0,0)" : transforms[direction],
-        transition: `opacity 0.7s ease, transform 0.7s ease`,
+        transition: `opacity 0.55s ease, transform 0.55s ease`,
       }}
     >
       {children}

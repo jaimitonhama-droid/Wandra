@@ -3,16 +3,26 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { auth } from "@/services/firebase";
-import { IconBook, IconSearch, IconUser, IconClose, IconMenu } from "@/components/Icons";
+import { IconSearch, IconUser, IconClose, IconMenu } from "@/components/Icons";
 
 export default function Header() {
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [user, setUser] = useState<User | null>(null);
+
+  const handleSearchSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const termo = searchQuery.trim();
+    setSearchOpen(false);
+    setMenuOpen(false);
+    router.push(termo ? `/livros?q=${encodeURIComponent(termo)}` : "/livros");
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -140,13 +150,13 @@ export default function Header() {
           style={{ display: "flex", alignItems: "center", gap: "10px" }}
         >
           {/* Barra de pesquisa expansível */}
-          <div style={{ display: "flex", alignItems: "center" }}>
+          <form onSubmit={handleSearchSubmit} style={{ display: "flex", alignItems: "center" }}>
             {searchOpen && (
               <input
                 id="header-search-input"
                 autoFocus
-                type="text"
-                placeholder="Pesquisar livros, cursos..."
+                type="search"
+                placeholder="Pesquisar livros, autores..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -171,8 +181,13 @@ export default function Header() {
             )}
             <button
               id="header-search-btn"
+              type="button"
               aria-label="Pesquisar"
               onClick={() => {
+                if (searchOpen && searchQuery.trim()) {
+                  handleSearchSubmit();
+                  return;
+                }
                 setSearchOpen(!searchOpen);
                 if (searchOpen) setSearchQuery("");
               }}
@@ -193,7 +208,7 @@ export default function Header() {
             >
               <IconSearch size={16} />
             </button>
-          </div>
+          </form>
 
           <div
             style={{
@@ -362,15 +377,15 @@ export default function Header() {
 
       {/* Mobile search bar */}
       {searchOpen && (
-        <div style={{ padding: "10px 24px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <form onSubmit={handleSearchSubmit} style={{ padding: "10px 24px", borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", gap: "8px" }}>
           <input
             autoFocus
-            type="text"
-            placeholder="Pesquisar livros, cursos, e-books..."
+            type="search"
+            placeholder="Pesquisar livros, autores..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
-              width: "100%",
+              flex: 1,
               background: "rgba(255,255,255,0.08)",
               border: "1px solid rgba(201,168,76,0.4)",
               borderRadius: "50px",
@@ -380,7 +395,22 @@ export default function Header() {
               outline: "none",
             }}
           />
-        </div>
+          <button
+            type="submit"
+            style={{
+              background: "#c9a84c",
+              color: "#0a0d14",
+              border: "none",
+              borderRadius: "50px",
+              padding: "0 16px",
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              cursor: "pointer",
+            }}
+          >
+            Ir
+          </button>
+        </form>
       )}
 
       {/* Mobile Menu */}

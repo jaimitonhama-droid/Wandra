@@ -8,7 +8,7 @@ const trustItems = [
   {
     icon: IconLock,
     title: "Pagamento Seguro",
-    desc: "Integrado com Netshop e carteiras locais de Moçambique",
+    desc: "Integrado com M-Pesa, e-Mola e carteiras locais de Moçambique",
     color: "#c9a84c",
   },
   {

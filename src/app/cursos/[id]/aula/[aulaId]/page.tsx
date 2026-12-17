@@ -182,7 +182,7 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
             </h2>
             <p style={{ color: "#9baab8", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "28px" }}>
               Para assistir a esta vídeo-aula e ter acesso ao curso completo{" "}
-              <strong style={{ color: "#f0f4f8" }}>"{cursoInfo.titulo}"</strong>,
+              <strong style={{ color: "#f0f4f8" }}>&ldquo;{cursoInfo.titulo}&rdquo;</strong>,
               você precisa adquirir o acesso.
             </p>
 

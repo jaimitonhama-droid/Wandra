@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, orderBy, query, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc } from "firebase/firestore";
 import { db } from "@/firebase";
 
 interface Livro {
@@ -21,34 +21,48 @@ interface Livro {
 export default function AdminLivros() {
   const [livros, setLivros] = useState<Livro[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
   const [filtroTipo, setFiltroTipo] = useState<"todos" | "livro" | "ebook">("todos");
-
-  const fetchLivros = async () => {
-    try {
-      const q = query(collection(db, "livros"), orderBy("criadoEm", "desc"));
-      const snapshot = await getDocs(q);
-      const lista = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Livro[];
-      setLivros(lista);
-    } catch (err) {
-      console.error("Erro ao carregar livros:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    fetchLivros();
-  }, []);
+    let ativo = true;
+    async function load() {
+      try {
+        const snapshot = await getDocs(collection(db, "livros"));
+        if (!ativo) return;
+        const lista = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Livro[];
+        lista.sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""));
+        setLivros(lista);
+        setErro(null);
+      } catch (err) {
+        console.error("Erro ao carregar livros:", err);
+        if (ativo) setErro("Não foi possível carregar o catálogo de livros.");
+      } finally {
+        if (ativo) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      ativo = false;
+    };
+  }, [reloadTick]);
+
+  const handleRecarregar = () => {
+    setLoading(true);
+    setErro(null);
+    setReloadTick((n) => n + 1);
+  };
 
   const handleDelete = async (id: string, titulo: string) => {
     if (confirm(`Tem certeza que deseja apagar o livro "${titulo}"?`)) {
       try {
         await deleteDoc(doc(db, "livros", id));
         setLivros((prev) => prev.filter((l) => l.id !== id));
-      } catch (err) {
+      } catch {
         alert("Erro ao excluir livro.");
       }
     }
@@ -139,6 +153,31 @@ export default function AdminLivros() {
       {loading ? (
         <div style={{ textAlign: "center", padding: "48px", color: "#888" }}>
           Carregando catálogo...
+        </div>
+      ) : erro ? (
+        <div style={{
+          background: "rgba(239,68,68,0.08)",
+          border: "1px solid rgba(239,68,68,0.25)",
+          borderRadius: "16px",
+          padding: "36px",
+          textAlign: "center",
+          color: "#fca5a5",
+        }}>
+          <p style={{ marginBottom: "16px" }}>{erro}</p>
+          <button
+            onClick={handleRecarregar}
+            style={{
+              background: "#c9a84c",
+              color: "#0a0d14",
+              fontWeight: 700,
+              padding: "10px 20px",
+              borderRadius: "8px",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Tentar novamente
+          </button>
         </div>
       ) : livrosFiltrados.length === 0 ? (
         <div style={{

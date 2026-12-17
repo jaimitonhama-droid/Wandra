@@ -1,13 +1,39 @@
 import { NextResponse } from "next/server";
-import { collection, addDoc, doc, updateDoc, query, where, getDocs } from "firebase/firestore";
+import crypto from "crypto";
+import { collection, addDoc } from "firebase/firestore";
 import { db } from "@/services/firebase";
+import { unlockCompraIfNeeded } from "@/utils/pagamentos";
+
+function verifyHmac(rawBody: string, signature: string | null, secret: string): boolean {
+  if (!signature || !secret) return false;
+  try {
+    const clean = signature.replace(/^sha256=/i, "").trim();
+    const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
+    if (clean.length !== expected.length) return false;
+    return crypto.timingSafeEqual(Buffer.from(clean, "hex"), Buffer.from(expected, "hex"));
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(req: Request) {
   try {
-    const payload = await req.json();
-    console.log("🔔 Webhook NetShop recebido:", payload);
+    const secret = process.env.NETSHOP_WEBHOOK_SECRET;
+    if (!secret) {
+      return NextResponse.json(
+        { error: "Gateway NetShop desativado em favor do ZumboPay." },
+        { status: 410 }
+      );
+    }
 
-    const event = payload.event; // Ex: "charge.paid", "charge.failed"
+    const rawBody = await req.text();
+    const signature = req.headers.get("x-netshop-signature") || req.headers.get("x-webhook-signature");
+    if (!verifyHmac(rawBody, signature, secret)) {
+      return NextResponse.json({ error: "Assinatura inválida" }, { status: 401 });
+    }
+
+    const payload = JSON.parse(rawBody);
+    const event = payload.event;
     const data = payload.data || payload;
 
     if (event === "charge.paid" || data.status === "paid" || data.status === "successful") {
@@ -16,7 +42,6 @@ export async function POST(req: Request) {
       const amount = data.amount || 0;
       const customer = data.customer || {};
 
-      // 1. Registrar ou atualizar venda no Firestore
       await addDoc(collection(db, "vendas"), {
         clienteNome: customer.name || "Cliente",
         clienteEmail: customer.email || "cliente@gmail.com",
@@ -32,14 +57,12 @@ export async function POST(req: Request) {
         data: new Date().toISOString(),
       });
 
-      // 2. Liberar na biblioteca do usuário se tiver usuarioId
-      if (metadata.usuarioId) {
-        await addDoc(collection(db, "compras"), {
+      if (metadata.usuarioId && metadata.materialId) {
+        await unlockCompraIfNeeded({
           usuarioId: metadata.usuarioId,
-          materialId: metadata.materialId || "geral",
+          materialId: metadata.materialId,
           titulo: metadata.titulo || "Material Adquirido",
-          compradoEm: new Date().toISOString(),
-          status: "liberado",
+          tipo: "livro",
         });
       }
 
@@ -47,7 +70,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ received: true });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Erro ao processar webhook NetShop:", err);
     return NextResponse.json({ error: "Erro no webhook" }, { status: 500 });
   }

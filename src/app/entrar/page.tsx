@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { 
   signInWithEmailAndPassword,
   sendPasswordResetEmail
@@ -10,8 +10,12 @@ import {
 import { auth } from "@/services/firebase";
 import { IconAlert, IconCheck, IconEye, IconEyeOff } from "@/components/Icons";
 
-export default function EntrarPage() {
+function EntrarContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawRedirect = searchParams.get("redirect") || "/";
+  const safeRedirect =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -27,7 +31,7 @@ export default function EntrarPage() {
     try {
       setCarregando(true);
       await signInWithEmailAndPassword(auth, email, senha);
-      router.push("/");
+      router.push(safeRedirect);
     } catch (err: unknown) {
       console.error("Erro no login:", err);
       const error = err as { code?: string; message?: string };
@@ -156,12 +160,23 @@ export default function EntrarPage() {
 
           <div className="mt-4 pt-3 border-t border-white/10 text-center text-xs text-[#9baab8]">
             Não tem uma conta?{" "}
-            <Link href="/criar-conta" className="text-[#c9a84c] hover:underline font-semibold">
+            <Link
+              href={safeRedirect !== "/" ? `/criar-conta?redirect=${encodeURIComponent(safeRedirect)}` : "/criar-conta"}
+              className="text-[#c9a84c] hover:underline font-semibold"
+            >
               Criar conta gratuita
             </Link>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function EntrarPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0a0d14]" />}>
+      <EntrarContent />
+    </Suspense>
   );
 }

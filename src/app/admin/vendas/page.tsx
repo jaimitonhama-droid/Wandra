@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { 
   collection, 
   getDocs, 
-  orderBy, 
-  query, 
   doc, 
   updateDoc, 
   deleteDoc, 
-  addDoc 
+  addDoc,
+  query,
+  where
 } from "firebase/firestore";
 import { db } from "@/services/firebase";
 
@@ -18,6 +18,8 @@ export interface TransacaoVenda {
   clienteNome: string;
   clienteEmail: string;
   clienteTelefone?: string;
+  usuarioId?: string | null;
+  materialId?: string;
   itemTitulo: string;
   itemTipo: "livro" | "ebook" | "curso";
   valor: number; // Em Meticais (MT)
@@ -46,32 +48,55 @@ export default function AdminVendas() {
   const [salvando, setSalvando] = useState(false);
 
   // Buscar vendas reais do Firestore
-  const carregarVendas = async () => {
-    try {
-      setLoading(true);
-      const q = query(collection(db, "vendas"), orderBy("data", "desc"));
-      const snap = await getDocs(q);
-      const lista = snap.docs.map((docSnap) => ({
-        id: docSnap.id,
-        ...docSnap.data(),
-      })) as TransacaoVenda[];
-
-      setVendas(lista);
-    } catch (err) {
-      console.error("Erro ao carregar vendas do Firestore:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    carregarVendas();
+    let ativo = true;
+    async function load() {
+      try {
+        const snap = await getDocs(collection(db, "vendas"));
+        if (!ativo) return;
+        const lista = snap.docs.map((docSnap) => ({
+          id: docSnap.id,
+          ...docSnap.data(),
+        })) as TransacaoVenda[];
+        lista.sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+
+        setVendas(lista);
+      } catch (err) {
+        console.error("Erro ao carregar vendas do Firestore:", err);
+      } finally {
+        if (ativo) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   // Alterar Status (Ex: Aprovar pagamento pendente)
   const handleAlterarStatus = async (id: string, novoStatus: "aprovado" | "pendente" | "rejeitado") => {
     try {
       await updateDoc(doc(db, "vendas", id), { status: novoStatus });
+      const vendaAtual = vendas.find((v) => v.id === id);
+      if (novoStatus === "aprovado" && vendaAtual?.usuarioId && vendaAtual?.materialId) {
+        const existingCompras = await getDocs(
+          query(
+            collection(db, "compras"),
+            where("usuarioId", "==", vendaAtual.usuarioId),
+            where("materialId", "==", vendaAtual.materialId)
+          )
+        );
+        if (existingCompras.empty) {
+          await addDoc(collection(db, "compras"), {
+            usuarioId: vendaAtual.usuarioId,
+            materialId: vendaAtual.materialId,
+            titulo: vendaAtual.itemTitulo || "Material Sabedoria Digital",
+            tipo: vendaAtual.itemTipo || "livro",
+            compradoEm: new Date().toISOString(),
+            status: "liberado",
+          });
+        }
+      }
       setVendas((prev) =>
         prev.map((v) => (v.id === id ? { ...v, status: novoStatus } : v))
       );

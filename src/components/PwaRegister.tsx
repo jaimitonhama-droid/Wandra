@@ -19,7 +19,7 @@ export default function PwaRegister() {
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true
     ) {
-      setIsInstalled(true);
+      queueMicrotask(() => setIsInstalled(true));
       return;
     }
 

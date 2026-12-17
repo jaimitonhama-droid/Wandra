@@ -9,7 +9,6 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase";
 import {
   IconEbook,
-  IconBook,
   IconFileText,
   IconStar,
   IconUser,
@@ -58,6 +57,33 @@ const mockEbooks: Record<string, any> = {
     preco: 220,
     descricao:
       "Passo a passo prático para criar sua loja ou prestação de serviços na internet moçambicana, aceitando pagamentos por M-Pesa e e-Mola.",
+  },
+  e4: {
+    id: "e4",
+    titulo: "Nutrição e Saúde: Guia Prático para Africanos",
+    autor: "Equipa de Nutrição Aplicada",
+    categoria: "Saúde",
+    preco: 150,
+    descricao:
+      "Orientações práticas sobre alimentação equilibrada com alimentos locais acessíveis, energia diária e prevenção para toda a família.",
+  },
+  e5: {
+    id: "e5",
+    titulo: "Inglês Básico para Negócios: 500 Frases Essenciais",
+    autor: "Centro de Línguas Profissionais",
+    categoria: "Idiomas",
+    preco: 200,
+    descricao:
+      "Domine expressões usadas em reuniões, e-mails, negociações e atendimento a clientes internacionais com exemplos diretos.",
+  },
+  e6: {
+    id: "e6",
+    titulo: "Design Gráfico para Iniciantes com Canva",
+    autor: "Estúdio Criativo Digital",
+    categoria: "Design",
+    preco: 190,
+    descricao:
+      "Crie artes profissionais para redes sociais, anúncios e apresentações sem precisar de softwares complexos.",
   },
 };
 
@@ -313,28 +339,46 @@ export default function EbookDetailPage() {
                   </div>
                 </div>
 
-                <Link
-                  href={`/checkout?livroId=${ebook.id}`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "10px",
-                    width: "100%",
-                    padding: "16px 20px",
-                    background: "linear-gradient(135deg, #10b981, #059669)",
-                    color: "#ffffff",
-                    fontWeight: 800,
-                    fontSize: "1.05rem",
-                    borderRadius: "12px",
-                    textDecoration: "none",
-                    textAlign: "center",
-                    boxShadow: "0 10px 25px rgba(16, 185, 129, 0.25)",
-                    transition: "transform 0.2s ease, box-shadow 0.2s ease",
-                  }}
-                >
-                  <IconZap size={20} /> Comprar Agora ({precoFormatado})
-                </Link>
+                {ebook.pdfUrl ? (
+                  <Link
+                    href={`/checkout?livroId=${ebook.id}`}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "10px",
+                      width: "100%",
+                      padding: "16px 20px",
+                      background: "linear-gradient(135deg, #10b981, #059669)",
+                      color: "#ffffff",
+                      fontWeight: 800,
+                      fontSize: "1.05rem",
+                      borderRadius: "12px",
+                      textDecoration: "none",
+                      textAlign: "center",
+                      boxShadow: "0 10px 25px rgba(16, 185, 129, 0.25)",
+                      transition: "transform 0.2s ease, box-shadow 0.2s ease",
+                    }}
+                  >
+                    <IconZap size={20} /> Comprar Agora ({precoFormatado})
+                  </Link>
+                ) : (
+                  <button
+                    disabled
+                    style={{
+                      width: "100%",
+                      padding: "16px",
+                      background: "rgba(255,255,255,0.06)",
+                      color: "#666",
+                      borderRadius: "12px",
+                      border: "1px solid rgba(255,255,255,0.08)",
+                      cursor: "not-allowed",
+                      fontWeight: 600,
+                    }}
+                  >
+                    Arquivo Indisponível
+                  </button>
+                )}
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#a5b4c4" }}>

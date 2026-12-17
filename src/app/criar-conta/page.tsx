@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { 
   createUserWithEmailAndPassword, 
   updateProfile 
@@ -11,8 +11,12 @@ import { doc, setDoc } from "firebase/firestore";
 import { auth, db } from "@/services/firebase";
 import { IconAlert, IconEye, IconEyeOff } from "@/components/Icons";
 
-export default function CriarContaPage() {
+function CriarContaContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawRedirect = searchParams.get("redirect") || "/";
+  const safeRedirect =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -50,7 +54,7 @@ export default function CriarContaPage() {
         role: "cliente",
       }, { merge: true });
 
-      router.push("/?cadastro=sucesso");
+      router.push(safeRedirect !== "/" ? safeRedirect : "/?cadastro=sucesso");
     } catch (err: unknown) {
       console.error("Erro detalhado no cadastro:", err);
       const error = err as { code?: string; message?: string };
@@ -165,12 +169,23 @@ export default function CriarContaPage() {
 
           <div className="mt-4 pt-3 border-t border-white/10 text-center text-xs text-[#9baab8]">
             Já tem uma conta?{" "}
-            <Link href="/entrar" className="text-[#c9a84c] hover:underline font-semibold">
+            <Link
+              href={safeRedirect !== "/" ? `/entrar?redirect=${encodeURIComponent(safeRedirect)}` : "/entrar"}
+              className="text-[#c9a84c] hover:underline font-semibold"
+            >
               Entrar
             </Link>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CriarContaPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0a0d14]" />}>
+      <CriarContaContent />
+    </Suspense>
   );
 }

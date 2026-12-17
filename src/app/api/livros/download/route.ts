@@ -1,69 +1,5 @@
 import { NextResponse } from "next/server";
-
-const FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "carla-v5";
-
-// Consulta Firestore via REST API (sem firebase-admin, sem chave de serviço)
-async function firestoreQuery(
-  collection: string,
-  filters: { field: string; value: string }[]
-): Promise<any[]> {
-  const structuredQuery: any = {
-    structuredQuery: {
-      from: [{ collectionId: collection }],
-      where: {
-        compositeFilter: {
-          op: "AND",
-          filters: filters.map((f) => ({
-            fieldFilter: {
-              field: { fieldPath: f.field },
-              op: "EQUAL",
-              value: { stringValue: f.value },
-            },
-          })),
-        },
-      },
-      limit: 1,
-    },
-  };
-
-  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents:runQuery`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(structuredQuery),
-  });
-
-  if (!res.ok) return [];
-  const data = await res.json();
-  // Retorna os documentos encontrados (ignora respostas sem "document")
-  return data.filter((d: any) => d.document);
-}
-
-// Busca um documento por ID na Firestore REST API
-async function firestoreGet(collection: string, docId: string): Promise<any | null> {
-  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${collection}/${docId}`;
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  return res.json();
-}
-
-// Converte valor Firestore REST para valor JS
-function parseFirestoreValue(val: any): any {
-  if (!val) return null;
-  if ("stringValue" in val) return val.stringValue;
-  if ("integerValue" in val) return Number(val.integerValue);
-  if ("doubleValue" in val) return Number(val.doubleValue);
-  if ("booleanValue" in val) return val.booleanValue;
-  if ("nullValue" in val) return null;
-  if ("mapValue" in val) {
-    const obj: any = {};
-    for (const [k, v] of Object.entries(val.mapValue.fields || {})) {
-      obj[k] = parseFirestoreValue(v);
-    }
-    return obj;
-  }
-  return null;
-}
+import { firestoreGet, firestoreQuery, parseFirestoreValue } from "@/utils/firestoreRest";
 
 export async function GET(req: Request) {
   try {
@@ -119,8 +55,9 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Material não encontrado." }, { status: 404 });
     }
 
-    const titulo = parseFirestoreValue(livroDoc.fields.titulo) || "livro";
-    const pdfUrl = parseFirestoreValue(livroDoc.fields.pdfUrl);
+    const titulo = String(parseFirestoreValue(livroDoc.fields.titulo) || "livro");
+    const pdfUrlRaw = parseFirestoreValue(livroDoc.fields.pdfUrl);
+    const pdfUrl = typeof pdfUrlRaw === "string" ? pdfUrlRaw : "";
 
     if (!pdfUrl) {
       return NextResponse.json(
@@ -130,7 +67,14 @@ export async function GET(req: Request) {
     }
 
     // 4. Proxy do PDF com header de download (funciona para URLs UploadThing e locais)
-    const nomeArquivo = `${titulo.replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, "-").toLowerCase()}.pdf`;
+    const slugTitulo = titulo
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .toLowerCase();
+    const nomeArquivo = `${slugTitulo || "livro"}.pdf`;
 
     if (pdfUrl.startsWith("http")) {
       const pdfRes = await fetch(pdfUrl, { headers: { "User-Agent": "Sabedoria-Digital/1.0" } });
@@ -147,9 +91,21 @@ export async function GET(req: Request) {
       return new Response(pdfRes.body, { status: 200, headers });
     }
 
-    // Fallback para URL relativa (public/)
-    return NextResponse.redirect(new URL(pdfUrl, req.url));
-  } catch (error: any) {
+    // URL relativa (public/livros/...) — faz proxy com headers de download para não redirecionar para o path bruto
+    const localUrl = new URL(pdfUrl, req.url);
+    const localRes = await fetch(localUrl);
+    if (localRes.ok) {
+      const headers = new Headers();
+      headers.set("Content-Type", "application/pdf");
+      headers.set("Content-Disposition", `attachment; filename="${nomeArquivo}"`);
+      headers.set("Cache-Control", "no-store, no-cache");
+      headers.set("X-Content-Type-Options", "nosniff");
+
+      return new Response(localRes.body, { status: 200, headers });
+    }
+
+    return NextResponse.redirect(localUrl);
+  } catch (error: unknown) {
     console.error("[Download API Error]:", error);
     return NextResponse.json({ error: "Erro interno. Tente novamente." }, { status: 500 });
   }
