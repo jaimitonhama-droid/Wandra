@@ -1,9 +1,17 @@
 import CursosClient from "./CursosClient";
-import { fetchPublicLivros } from "@/utils/firestoreRest";
+import { fetchPublicCursos, fetchPublicLivros } from "@/utils/firestoreRest";
 
 export const dynamic = "force-dynamic";
 
 export default async function CursosPage() {
-  const initialMateriais = await fetchPublicLivros();
-  return <CursosClient initialMateriais={initialMateriais} />;
+  const [initialMateriais, initialCursos] = await Promise.all([
+    fetchPublicLivros(),
+    fetchPublicCursos(),
+  ]);
+  return (
+    <CursosClient
+      initialMateriais={initialMateriais}
+      initialCursos={initialCursos}
+    />
+  );
 }

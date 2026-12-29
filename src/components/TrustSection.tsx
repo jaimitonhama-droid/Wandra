@@ -100,7 +100,7 @@ export default function TrustSection() {
                 marginBottom: "10px",
               }}
             >
-              Porque escolher a Sabedoria Digital?
+              Porque escolher a KHARINA?
             </h2>
             <p
               style={{

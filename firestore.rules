@@ -8,18 +8,122 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.email == 'jaimitonhama@gmail.com' ||
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+        (exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == 'admin')
       );
     }
 
-    // ===== REGRAS DO PORTAL SABEDORIA DIGITAL =====
-    match /livros/{document=**} {
+    function canManageCatalogItem() {
+      return isSignedIn() && (
+        resource.data.vendedorId == request.auth.uid &&
+        request.resource.data.vendedorId == resource.data.vendedorId &&
+        (
+          request.resource.data.statusModeracao == resource.data.statusModeracao ||
+          request.resource.data.statusModeracao in ['rascunho', 'em_analise', 'pausado'] ||
+          (request.resource.data.statusModeracao == 'aprovado' && resource.data.statusModeracao in ['aprovado', 'pausado'])
+        )
+      );
+    }
+
+    // ===== REGRAS DO MARKETPLACE SABEDORIA DIGITAL =====
+    match /livros/{livroId} {
       allow read: if true;
-      allow write: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.vendedorId == request.auth.uid &&
+        request.resource.data.statusModeracao in ['rascunho', 'em_analise']
+      );
+      allow update: if isAdmin() || canManageCatalogItem();
+      allow delete: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.vendedorId == request.auth.uid &&
+        (!('statusModeracao' in resource.data) || resource.data.statusModeracao in ['rascunho', 'em_analise', 'rejeitado'])
+      );
+    }
+
+    match /cursos/{cursoId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.vendedorId == request.auth.uid &&
+        request.resource.data.statusModeracao in ['rascunho', 'em_analise']
+      );
+      allow update: if isAdmin() || canManageCatalogItem();
+      allow delete: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.vendedorId == request.auth.uid &&
+        (!('statusModeracao' in resource.data) || resource.data.statusModeracao in ['rascunho', 'em_analise', 'rejeitado'])
+      );
+    }
+
+    match /vendedores/{sellerId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == sellerId &&
+        request.resource.data.usuarioId == request.auth.uid &&
+        request.resource.data.status in ['pendente', 'ativo']
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == sellerId &&
+        request.resource.data.usuarioId == resource.data.usuarioId &&
+        request.resource.data.status == resource.data.status
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /vendedores_financeiro/{sellerId} {
+      allow read: if isSignedIn() && (request.auth.uid == sellerId || isAdmin());
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == sellerId &&
+        (!('comissaoPercentual' in request.resource.data) || request.resource.data.comissaoPercentual == null)
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == sellerId &&
+        (!('comissaoPercentual' in request.resource.data) || request.resource.data.comissaoPercentual == resource.data.comissaoPercentual)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /saques/{saqueId} {
+      allow read: if isSignedIn() && (resource.data.vendedorId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        request.resource.data.vendedorId == request.auth.uid &&
+        request.resource.data.status == 'pendente' &&
+        request.resource.data.valor > 0;
+      allow update, delete: if isAdmin();
+    }
+
+    match /avaliacoes/{avalId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.usuarioId == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.usuarioId == request.auth.uid || isAdmin());
+    }
+
+    match /denuncias/{denId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.usuarioId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.usuarioId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /usuarios/{userId} {
-      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        (!('role' in request.resource.data) || request.resource.data.role in ['cliente', 'vendedor'])
+      );
+      allow delete: if isAdmin();
     }
 
     match /vendas/{document=**} {

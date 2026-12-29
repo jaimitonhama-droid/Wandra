@@ -86,8 +86,9 @@ export async function POST(req: Request) {
     const metadata = data.metadata || {};
     let usuarioId = metadata.usuarioId as string | undefined;
     let materialId = metadata.materialId as string | undefined;
-    let itemTitulo = (metadata.titulo as string | undefined) || "Material Sabedoria Digital";
+    let itemTitulo = (metadata.titulo as string | undefined) || "Material KHARINA";
     let itemTipo = (metadata.tipo as string | undefined) || "livro";
+    let vendedorId = (metadata.vendedorId as string | undefined) || "sabedoria-oficial";
 
     if (snap && !snap.empty) {
       const vendaDoc = snap.docs[0];
@@ -96,6 +97,7 @@ export async function POST(req: Request) {
       materialId = materialId || vendaData.materialId;
       itemTitulo = metadata.titulo || vendaData.itemTitulo || itemTitulo;
       itemTipo = metadata.tipo || vendaData.itemTipo || itemTipo;
+      vendedorId = vendaData.vendedorId || vendedorId;
 
       await updateDoc(doc(db, "vendas", vendaDoc.id), {
         status: statusFinal,
@@ -114,7 +116,12 @@ export async function POST(req: Request) {
         materialId: materialId || null,
         itemTitulo,
         itemTipo,
+        vendedorId,
         valor: amount,
+        valorBruto: amount,
+        percentualComissao: 0,
+        valorPlataforma: amount,
+        valorLiquidoVendedor: 0,
         metodoPagamento: String(data.wallet_method || "").toLowerCase() === "emola" ? "e-Mola" : "M-Pesa",
         referencia: reference || sourceId || `ZUMBO-${Date.now()}`,
         status: "aprovado",
@@ -128,6 +135,7 @@ export async function POST(req: Request) {
         materialId,
         titulo: itemTitulo,
         tipo: itemTipo,
+        vendedorId,
       });
     }
 

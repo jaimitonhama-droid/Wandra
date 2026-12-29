@@ -69,28 +69,28 @@ function EntrarContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0d14] text-[#f0f4f8] flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute w-[450px] h-[450px] bg-[#c9a84c]/10 rounded-full blur-[120px] pointer-events-none" />
-
+    <div className="min-h-screen bg-[#080c14] text-white flex items-center justify-center p-4 relative overflow-hidden">
       <div className="w-full max-w-sm relative z-10">
-        <div className="bg-[#121722]/95 backdrop-blur-xl py-6 px-6 shadow-2xl rounded-2xl border border-white/10">
-          
+        <div className="bg-[#0d1320] py-7 px-6 shadow-lg rounded-2xl border border-white/10">
           <div className="text-center mb-5">
+            <Link href="/" className="text-xs font-semibold text-[#c9a84c] hover:underline block mb-2">
+              ← Voltar à KHARINA
+            </Link>
             <h2 className="text-xl font-bold tracking-tight text-white font-serif">
               Entrar na Conta
             </h2>
           </div>
 
           {erro && (
-            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 text-xs flex items-center gap-2">
-              <IconAlert size={16} className="text-red-400 shrink-0" />
+            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+              <IconAlert size={16} className="text-red-500 shrink-0" />
               <span>{erro}</span>
             </div>
           )}
 
           {msgSucesso && (
-            <div className="mb-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs flex items-center gap-2">
-              <IconCheck size={16} className="text-emerald-400 shrink-0" />
+            <div className="mb-4 p-3 rounded-lg bg-[#c9a84c]/15 border border-[#c9a84c]/30 text-[#f0d080] text-xs flex items-center gap-2">
+              <IconCheck size={16} className="text-[#c9a84c] shrink-0" />
               <span>{msgSucesso}</span>
             </div>
           )}
@@ -106,7 +106,7 @@ function EntrarContent() {
                 placeholder="seuemail@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder-[#5a6a7a] text-sm focus:outline-none focus:border-[#c9a84c] transition-colors"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#080c14] border border-white/15 text-white placeholder-[#6b7280] text-sm focus:outline-none focus:border-[#c9a84c] transition-colors"
               />
             </div>
 
@@ -118,7 +118,7 @@ function EntrarContent() {
                 <button
                   type="button"
                   onClick={handleEsqueciSenha}
-                  className="text-[11px] text-[#c9a84c] hover:underline"
+                  className="text-[11px] text-[#c9a84c] font-semibold hover:underline cursor-pointer"
                 >
                   Esqueceu?
                 </button>
@@ -130,12 +130,12 @@ function EntrarContent() {
                   placeholder="Sua senha"
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
-                  className="w-full pl-3.5 pr-9 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder-[#5a6a7a] text-sm focus:outline-none focus:border-[#c9a84c] transition-colors"
+                  className="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-[#080c14] border border-white/15 text-white placeholder-[#6b7280] text-sm focus:outline-none focus:border-[#c9a84c] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setMostrarSenha(!mostrarSenha)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#5a6a7a] hover:text-white transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6b7280] hover:text-white transition-colors"
                   aria-label={mostrarSenha ? "Ocultar senha" : "Ver senha"}
                 >
                   {mostrarSenha ? <IconEyeOff size={16} /> : <IconEye size={16} />}
@@ -147,10 +147,10 @@ function EntrarContent() {
               <button
                 type="submit"
                 disabled={carregando}
-                className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#c9a84c] to-[#b8902a] text-[#0a0d14] font-bold text-sm flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer shadow-md shadow-[#c9a84c]/20 disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#c9a84c] hover:bg-[#b8902a] text-[#0a0d14] font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer shadow-md disabled:opacity-50"
               >
                 {carregando ? (
-                  <div className="w-4 h-4 border-2 border-[#0a0d14] border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <span>Entrar</span>
                 )}
@@ -158,11 +158,11 @@ function EntrarContent() {
             </div>
           </form>
 
-          <div className="mt-4 pt-3 border-t border-white/10 text-center text-xs text-[#9baab8]">
+          <div className="mt-4 pt-3 border-t border-white/[0.07] text-center text-xs text-[#9baab8]">
             Não tem uma conta?{" "}
             <Link
               href={safeRedirect !== "/" ? `/criar-conta?redirect=${encodeURIComponent(safeRedirect)}` : "/criar-conta"}
-              className="text-[#c9a84c] hover:underline font-semibold"
+              className="text-[#c9a84c] hover:underline font-bold"
             >
               Criar conta gratuita
             </Link>
@@ -175,7 +175,7 @@ function EntrarContent() {
 
 export default function EntrarPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0a0d14]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#080c14]" />}>
       <EntrarContent />
     </Suspense>
   );

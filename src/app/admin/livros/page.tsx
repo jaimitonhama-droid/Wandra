@@ -77,14 +77,14 @@ export default function AdminLivros() {
 
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <h1 style={{ color: "#fff", fontSize: "28px", fontWeight: "700", margin: 0 }}>Livros & E-books</h1>
-          <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 0" }}>Gerencie seu catálogo de leitura.</p>
+          <h1 style={{ color: "#f0f4f8", fontSize: "28px", fontWeight: "700", margin: 0 }}>Livros & E-books</h1>
+          <p style={{ color: "#9baab8", fontSize: "14px", margin: "8px 0 0" }}>Gerencie seu catálogo de leitura.</p>
         </div>
         <Link href="/admin/livros/novo" style={{
-          background: "linear-gradient(135deg, #f5a623, #e8890a)",
-          color: "#000",
+          background: "#c9a84c",
+          color: "#0a0d14",
           fontWeight: "700",
           fontSize: "14px",
           padding: "10px 20px",
@@ -93,6 +93,7 @@ export default function AdminLivros() {
           display: "flex",
           alignItems: "center",
           gap: "8px",
+          boxShadow: "0 4px 12px rgba(201, 168, 76, 0.25)",
         }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
@@ -102,15 +103,15 @@ export default function AdminLivros() {
       </div>
 
       {/* Abas de Separação: Todos | Livros | E-books */}
-      <div style={{ display: "flex", gap: "10px", marginBottom: "28px" }}>
+      <div style={{ display: "flex", gap: "10px", marginBottom: "28px", flexWrap: "wrap" }}>
         <button
           onClick={() => setFiltroTipo("todos")}
           style={{
             padding: "8px 18px",
             borderRadius: "50px",
-            border: filtroTipo === "todos" ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.1)",
-            background: filtroTipo === "todos" ? "rgba(201,168,76,0.15)" : "rgba(255,255,255,0.03)",
-            color: filtroTipo === "todos" ? "#c9a84c" : "rgba(240,244,248,0.7)",
+            border: filtroTipo === "todos" ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.14)",
+            background: filtroTipo === "todos" ? "#c9a84c" : "#0d1320",
+            color: filtroTipo === "todos" ? "#0a0d14" : "#cbd5e1",
             fontSize: "13px",
             fontWeight: 600,
             cursor: "pointer",
@@ -123,9 +124,9 @@ export default function AdminLivros() {
           style={{
             padding: "8px 18px",
             borderRadius: "50px",
-            border: filtroTipo === "livro" ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.1)",
-            background: filtroTipo === "livro" ? "rgba(201,168,76,0.15)" : "rgba(255,255,255,0.03)",
-            color: filtroTipo === "livro" ? "#c9a84c" : "rgba(240,244,248,0.7)",
+            border: filtroTipo === "livro" ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.14)",
+            background: filtroTipo === "livro" ? "#c9a84c" : "#0d1320",
+            color: filtroTipo === "livro" ? "#0a0d14" : "#cbd5e1",
             fontSize: "13px",
             fontWeight: 600,
             cursor: "pointer",
@@ -138,9 +139,9 @@ export default function AdminLivros() {
           style={{
             padding: "8px 18px",
             borderRadius: "50px",
-            border: filtroTipo === "ebook" ? "1px solid #34d399" : "1px solid rgba(255,255,255,0.1)",
-            background: filtroTipo === "ebook" ? "rgba(52,211,153,0.15)" : "rgba(255,255,255,0.03)",
-            color: filtroTipo === "ebook" ? "#34d399" : "rgba(240,244,248,0.7)",
+            border: filtroTipo === "ebook" ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.14)",
+            background: filtroTipo === "ebook" ? "#c9a84c" : "#0d1320",
+            color: filtroTipo === "ebook" ? "#0a0d14" : "#cbd5e1",
             fontSize: "13px",
             fontWeight: 600,
             cursor: "pointer",
@@ -151,13 +152,13 @@ export default function AdminLivros() {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: "center", padding: "48px", color: "#888" }}>
+        <div style={{ textAlign: "center", padding: "48px", color: "#9baab8" }}>
           Carregando catálogo...
         </div>
       ) : erro ? (
         <div style={{
-          background: "rgba(239,68,68,0.08)",
-          border: "1px solid rgba(239,68,68,0.25)",
+          background: "rgba(239,68,68,0.12)",
+          border: "1px solid rgba(239,68,68,0.35)",
           borderRadius: "16px",
           padding: "36px",
           textAlign: "center",
@@ -181,8 +182,8 @@ export default function AdminLivros() {
         </div>
       ) : livrosFiltrados.length === 0 ? (
         <div style={{
-          background: "linear-gradient(135deg, #0d1320, #0a1028)",
-          border: "1px solid rgba(255,255,255,0.07)",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
           borderRadius: "16px",
           padding: "48px",
           textAlign: "center",
@@ -190,10 +191,10 @@ export default function AdminLivros() {
           <div style={{ fontSize: "48px", marginBottom: "16px" }}>
             {filtroTipo === "ebook" ? "📱" : "📚"}
           </div>
-          <h3 style={{ color: "#fff", fontSize: "18px", margin: "0 0 8px" }}>
+          <h3 style={{ color: "#f0f4f8", fontSize: "18px", margin: "0 0 8px" }}>
             Nenhum {filtroTipo === "ebook" ? "e-book" : filtroTipo === "livro" ? "livro" : "item"} cadastrado
           </h3>
-          <p style={{ color: "#777", fontSize: "14px", maxWidth: "400px", margin: "0 auto 24px" }}>
+          <p style={{ color: "#9baab8", fontSize: "14px", maxWidth: "400px", margin: "0 auto 24px" }}>
             Comece adicionando novos títulos para seu catálogo.
           </p>
         </div>
@@ -209,15 +210,16 @@ export default function AdminLivros() {
               <div
                 key={livro.id}
                 style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: isEbook ? "1px solid rgba(52,211,153,0.2)" : "1px solid rgba(255,255,255,0.08)",
+                  background: "#0d1320",
+                  border: "1px solid rgba(255,255,255,0.09)",
                   borderRadius: "12px",
                   overflow: "hidden",
                   display: "flex",
                   flexDirection: "column",
+                  boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
                 }}
               >
-                <div style={{ height: "200px", background: "#1a1f2c", position: "relative" }}>
+                <div style={{ height: "200px", background: "#101726", position: "relative" }}>
                   {livro.capaUrl ? (
                     <img
                       src={livro.capaUrl}
@@ -235,10 +237,11 @@ export default function AdminLivros() {
                       position: "absolute",
                       top: "10px",
                       left: "10px",
-                      background: isEbook ? "rgba(52,211,153,0.9)" : "rgba(201,168,76,0.9)",
-                      color: "#0a0d14",
+                      background: isEbook ? "rgba(201,168,76,0.15)" : "rgba(245,158,11,0.15)",
+                      color: isEbook ? "#f0d080" : "#fbbf24",
+                      border: isEbook ? "1px solid rgba(201,168,76,0.3)" : "1px solid rgba(245,158,11,0.35)",
                       fontSize: "11px",
-                      fontWeight: 800,
+                      fontWeight: 700,
                       padding: "3px 8px",
                       borderRadius: "6px",
                       display: "flex",
@@ -250,17 +253,17 @@ export default function AdminLivros() {
                   </span>
                 </div>
                 <div style={{ padding: "16px", flex: 1, display: "flex", flexDirection: "column" }}>
-                  <div style={{ fontSize: "11px", color: isEbook ? "#34d399" : "#c9a84c", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>
+                  <div style={{ fontSize: "11px", color: "#c9a84c", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>
                     {livro.categoria || "Geral"}
                   </div>
-                  <h3 style={{ color: "#fff", fontSize: "16px", fontWeight: 700, margin: "0 0 4px" }}>
+                  <h3 style={{ color: "#f0f4f8", fontSize: "16px", fontWeight: 700, margin: "0 0 4px" }}>
                     {livro.titulo}
                   </h3>
-                <p style={{ color: "#888", fontSize: "13px", margin: "0 0 12px" }}>
+                <p style={{ color: "#9baab8", fontSize: "13px", margin: "0 0 12px" }}>
                   {livro.autor}
                 </p>
-                <div style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                  <span style={{ color: "#c9a84c", fontWeight: 700, fontSize: "16px" }}>
+                <div style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                  <span style={{ color: "#c9a84c", fontWeight: 800, fontSize: "16px" }}>
                     {livro.preco} MT
                   </span>
                   <div style={{ display: "flex", gap: "8px" }}>
@@ -272,9 +275,11 @@ export default function AdminLivros() {
                         style={{
                           padding: "6px 10px",
                           borderRadius: "6px",
-                          background: "rgba(255,255,255,0.08)",
-                          color: "#fff",
+                          background: "#080c14",
+                          border: "1px solid rgba(255,255,255,0.14)",
+                          color: "#f0f4f8",
                           fontSize: "12px",
+                          fontWeight: 600,
                           textDecoration: "none",
                         }}
                       >
@@ -286,10 +291,11 @@ export default function AdminLivros() {
                       style={{
                         padding: "6px 10px",
                         borderRadius: "6px",
-                        background: "rgba(239, 68, 68, 0.15)",
-                        border: "1px solid rgba(239, 68, 68, 0.3)",
-                        color: "#ef4444",
+                        background: "rgba(239,68,68,0.15)",
+                        border: "1px solid rgba(239,68,68,0.35)",
+                        color: "#fca5a5",
                         fontSize: "12px",
+                        fontWeight: 600,
                         cursor: "pointer",
                       }}
                     >

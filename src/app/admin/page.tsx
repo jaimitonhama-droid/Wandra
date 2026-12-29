@@ -16,10 +16,12 @@ interface DashboardVenda {
 }
 
 const QUICK_ACTIONS = [
-  { href: "/admin/livros/novo", label: "Adicionar Livro", icon: "📚", color: "#f5a623" },
-  { href: "/admin/cursos", label: "Ver Cursos", icon: "🎥", color: "#4a9eff" },
-  { href: "/admin/alunos", label: "Ver Alunos", icon: "👥", color: "#22c55e" },
-  { href: "/admin/vendas", label: "Relatório de Vendas", icon: "📊", color: "#a855f7" },
+  { href: "/admin/aprovacoes", label: "Aprovações", icon: "✅", color: "#c9a84c" },
+  { href: "/admin/vendedores", label: "Vendedores", icon: "🏪", color: "#c9a84c" },
+  { href: "/admin/saques", label: "Saques", icon: "💸", color: "#c9a84c" },
+  { href: "/admin/livros/novo", label: "Adicionar Livro", icon: "📚", color: "#c9a84c" },
+  { href: "/admin/cursos", label: "Ver Cursos", icon: "🎥", color: "#c9a84c" },
+  { href: "/admin/vendas", label: "Relatório de Vendas", icon: "📊", color: "#c9a84c" },
 ];
 
 export default function AdminDashboard() {
@@ -68,8 +70,8 @@ export default function AdminDashboard() {
           <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
         </svg>
       ),
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.1)",
+      color: "#c9a84c",
+      bg: "rgba(201,168,76,0.15)",
     },
     {
       label: "Vendas Aprovadas",
@@ -82,8 +84,8 @@ export default function AdminDashboard() {
           <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
         </svg>
       ),
-      color: "#4a9eff",
-      bg: "rgba(74,158,255,0.1)",
+      color: "#f0d080",
+      bg: "rgba(201,168,76,0.15)",
     },
     {
       label: "Livros & E-books",
@@ -95,8 +97,8 @@ export default function AdminDashboard() {
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
         </svg>
       ),
-      color: "#f5a623",
-      bg: "rgba(245,166,35,0.1)",
+      color: "#fbbf24",
+      bg: "rgba(245,158,11,0.15)",
     },
     {
       label: "Cursos Ativos",
@@ -108,8 +110,8 @@ export default function AdminDashboard() {
           <polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
         </svg>
       ),
-      color: "#a855f7",
-      bg: "rgba(168,85,247,0.1)",
+      color: "#c9a84c",
+      bg: "rgba(74,158,255,0.15)",
     },
   ];
   return (
@@ -117,10 +119,10 @@ export default function AdminDashboard() {
 
       {/* Page Header */}
       <div style={{ marginBottom: "32px" }}>
-        <h1 style={{ color: "#fff", fontSize: "28px", fontWeight: "700", margin: 0, lineHeight: 1.2 }}>
+        <h1 style={{ color: "#f0f4f8", fontSize: "28px", fontWeight: "700", margin: 0, lineHeight: 1.2 }}>
           Bom dia, Administrador 👋
         </h1>
-        <p style={{ color: "#555", fontSize: "14px", margin: "8px 0 0" }}>
+        <p style={{ color: "#9baab8", fontSize: "14px", margin: "8px 0 0" }}>
           Aqui está um resumo da sua plataforma hoje.
         </p>
       </div>
@@ -131,58 +133,59 @@ export default function AdminDashboard() {
           <div
             key={stat.label}
             style={{
-              background: "linear-gradient(135deg, #0d1320, #0a1028)",
-              border: "1px solid rgba(255,255,255,0.07)",
+              background: "#0d1320",
+              border: "1px solid rgba(255,255,255,0.09)",
               borderRadius: "16px",
               padding: "24px",
               position: "relative",
               overflow: "hidden",
+              boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
             }}
           >
-            <div style={{ position: "absolute", top: 0, right: 0, width: "80px", height: "80px", background: stat.bg, borderRadius: "0 16px 0 80px", opacity: 0.5 }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px" }}>
               <div style={{ background: stat.bg, color: stat.color, padding: "10px", borderRadius: "12px", display: "flex" }}>
                 {stat.icon}
               </div>
               <span style={{
-                background: stat.positive ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)",
-                color: stat.positive ? "#22c55e" : "#ef4444",
+                background: stat.positive ? "rgba(201,168,76,0.15)" : "rgba(239,68,68,0.15)",
+                color: stat.positive ? "#f0d080" : "#fca5a5",
                 fontSize: "11px", fontWeight: "600", padding: "4px 8px", borderRadius: "20px",
               }}>
                 {stat.change}
               </span>
             </div>
-            <div style={{ color: "#fff", fontSize: "26px", fontWeight: "800", lineHeight: 1 }}>{stat.value}</div>
-            <div style={{ color: "#555", fontSize: "12px", marginTop: "6px" }}>{stat.label}</div>
+            <div style={{ color: "#f0f4f8", fontSize: "26px", fontWeight: "800", lineHeight: 1 }}>{stat.value}</div>
+            <div style={{ color: "#9baab8", fontSize: "12px", marginTop: "6px" }}>{stat.label}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: "24px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "24px" }}>
 
         {/* Recent Sales */}
         <div style={{
-          background: "linear-gradient(135deg, #0d1320, #0a1028)",
-          border: "1px solid rgba(255,255,255,0.07)",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
           borderRadius: "16px",
           overflow: "hidden",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
         }}>
-          <div style={{ padding: "24px 28px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ padding: "24px 28px", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <h2 style={{ color: "#fff", fontSize: "16px", fontWeight: "700", margin: 0 }}>Vendas Recentes</h2>
-              <p style={{ color: "#555", fontSize: "12px", margin: "4px 0 0" }}>As últimas 5 transações</p>
+              <h2 style={{ color: "#f0f4f8", fontSize: "16px", fontWeight: "700", margin: 0 }}>Vendas Recentes</h2>
+              <p style={{ color: "#9baab8", fontSize: "12px", margin: "4px 0 0" }}>As últimas 5 transações</p>
             </div>
-            <Link href="/admin/vendas" style={{ color: "#f5a623", fontSize: "12px", fontWeight: "600", textDecoration: "none" }}>
+            <Link href="/admin/vendas" style={{ color: "#c9a84c", fontSize: "12px", fontWeight: "700", textDecoration: "none" }}>
               Ver todas →
             </Link>
           </div>
           <div>
             {loading ? (
-              <div style={{ padding: "24px 28px", color: "#777", fontSize: "13px" }}>
+              <div style={{ padding: "24px 28px", color: "#9baab8", fontSize: "13px" }}>
                 Carregando vendas recentes...
               </div>
             ) : vendasRecentes.length === 0 ? (
-              <div style={{ padding: "24px 28px", color: "#777", fontSize: "13px" }}>
+              <div style={{ padding: "24px 28px", color: "#9baab8", fontSize: "13px" }}>
                 Nenhuma venda registrada ainda.
               </div>
             ) : (
@@ -191,7 +194,7 @@ export default function AdminDashboard() {
                   key={sale.id}
                   style={{
                     padding: "16px 28px",
-                    borderBottom: i < vendasRecentes.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                    borderBottom: i < vendasRecentes.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
                     display: "flex",
                     alignItems: "center",
                     gap: "16px",
@@ -199,7 +202,8 @@ export default function AdminDashboard() {
                 >
                   <div style={{
                     width: "40px", height: "40px",
-                    background: sale.itemTipo === "curso" ? "rgba(74,158,255,0.15)" : "rgba(245,166,35,0.15)",
+                    background: sale.itemTipo === "curso" ? "rgba(201,168,76,0.15)" : "#080c14",
+                    border: "1px solid rgba(255,255,255,0.09)",
                     borderRadius: "10px",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: "16px", flexShrink: 0,
@@ -207,16 +211,16 @@ export default function AdminDashboard() {
                     {sale.itemTipo === "curso" ? "🎥" : "📚"}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ color: "#e0e0e0", fontSize: "14px", fontWeight: "600", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div style={{ color: "#f0f4f8", fontSize: "14px", fontWeight: "600", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {sale.clienteNome || "Cliente"}
                     </div>
-                    <div style={{ color: "#555", fontSize: "12px", marginTop: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div style={{ color: "#9baab8", fontSize: "12px", marginTop: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {sale.itemTitulo || "Material Digital"}
                     </div>
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div style={{ color: "#22c55e", fontSize: "14px", fontWeight: "700" }}>{Number(sale.valor || 0).toLocaleString()} MT</div>
-                    <div style={{ color: "#666", fontSize: "11px", marginTop: "2px" }}>
+                    <div style={{ color: "#c9a84c", fontSize: "14px", fontWeight: "700" }}>{Number(sale.valor || 0).toLocaleString()} MT</div>
+                    <div style={{ color: "#6b7280", fontSize: "11px", marginTop: "2px" }}>
                       {sale.data ? new Date(sale.data).toLocaleDateString("pt-MZ") : sale.status || ""}
                     </div>
                   </div>
@@ -231,12 +235,13 @@ export default function AdminDashboard() {
 
           {/* Quick Actions */}
           <div style={{
-            background: "linear-gradient(135deg, #0d1320, #0a1028)",
-            border: "1px solid rgba(255,255,255,0.07)",
+            background: "#0d1320",
+            border: "1px solid rgba(255,255,255,0.09)",
             borderRadius: "16px",
             padding: "24px",
+            boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
           }}>
-            <h2 style={{ color: "#fff", fontSize: "16px", fontWeight: "700", margin: "0 0 16px" }}>Ações Rápidas</h2>
+            <h2 style={{ color: "#f0f4f8", fontSize: "16px", fontWeight: "700", margin: "0 0 16px" }}>Ações Rápidas</h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               {QUICK_ACTIONS.map((action) => (
                 <Link
@@ -249,8 +254,8 @@ export default function AdminDashboard() {
                     justifyContent: "center",
                     gap: "8px",
                     padding: "16px 8px",
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid rgba(255,255,255,0.08)",
+                    background: "#080c14",
+                    border: "1px solid rgba(255,255,255,0.09)",
                     borderRadius: "12px",
                     textDecoration: "none",
                     textAlign: "center",
@@ -259,7 +264,7 @@ export default function AdminDashboard() {
                   }}
                 >
                   <span style={{ fontSize: "24px" }}>{action.icon}</span>
-                  <span style={{ color: "#aaa", fontSize: "11px", fontWeight: "500", lineHeight: 1.3 }}>{action.label}</span>
+                  <span style={{ color: "#f0f4f8", fontSize: "11px", fontWeight: "600", lineHeight: 1.3 }}>{action.label}</span>
                 </Link>
               ))}
             </div>
@@ -267,12 +272,13 @@ export default function AdminDashboard() {
 
           {/* Platform Health */}
           <div style={{
-            background: "linear-gradient(135deg, #0d1320, #0a1028)",
-            border: "1px solid rgba(255,255,255,0.07)",
+            background: "#0d1320",
+            border: "1px solid rgba(255,255,255,0.09)",
             borderRadius: "16px",
             padding: "24px",
+            boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
           }}>
-            <h2 style={{ color: "#fff", fontSize: "16px", fontWeight: "700", margin: "0 0 20px" }}>Estado da Plataforma</h2>
+            <h2 style={{ color: "#f0f4f8", fontSize: "16px", fontWeight: "700", margin: "0 0 20px" }}>Estado da Plataforma</h2>
             {[
               { label: "Base de Dados", status: "Online", ok: true },
               { label: "Armazenamento", status: "Online", ok: true },
@@ -280,13 +286,13 @@ export default function AdminDashboard() {
               { label: "UploadThing", status: "Ativo", ok: true },
             ].map((item) => (
               <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                <span style={{ color: "#777", fontSize: "13px" }}>{item.label}</span>
+                <span style={{ color: "#9baab8", fontSize: "13px" }}>{item.label}</span>
                 <span style={{
                   display: "flex", alignItems: "center", gap: "6px",
-                  color: item.ok ? "#22c55e" : "#ef4444",
+                  color: item.ok ? "#c9a84c" : "#fca5a5",
                   fontSize: "12px", fontWeight: "600",
                 }}>
-                  <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: item.ok ? "#22c55e" : "#ef4444", display: "inline-block" }} />
+                  <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: item.ok ? "#c9a84c" : "#fca5a5", display: "inline-block" }} />
                   {item.status}
                 </span>
               </div>

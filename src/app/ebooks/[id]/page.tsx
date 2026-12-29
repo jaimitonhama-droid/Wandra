@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase";
+import AvaliacoesDenuncia from "@/components/AvaliacoesDenuncia";
 import {
   IconEbook,
   IconFileText,
@@ -27,10 +28,13 @@ interface EbookData {
   capaUrl?: string;
   pdfUrl?: string;
   categoria?: string;
+  vendedorId?: string;
+  vendedorNome?: string;
+  vendedorSlug?: string;
 }
 
 // Dados de fallback para IDs antigos de teste (e1, e2, etc.)
-const mockEbooks: Record<string, any> = {
+const mockEbooks: Record<string, EbookData> = {
   e1: {
     id: "e1",
     titulo: "Guia Completo de Investimentos em Moçambique",
@@ -122,13 +126,13 @@ export default function EbookDetailPage() {
         <Header />
         <main
           style={{
-            background: "#0a0e0a",
+            background: "#080c14",
             minHeight: "100vh",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            color: "#34d399",
+            color: "#c9a84c",
             padding: "40px 20px",
           }}
         >
@@ -148,23 +152,23 @@ export default function EbookDetailPage() {
         <Header />
         <main
           style={{
-            background: "#0a0e0a",
+            background: "#080c14",
             minHeight: "100vh",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            color: "#fff",
+            color: "#f0f4f8",
             gap: "16px",
             padding: "40px 20px",
             textAlign: "center",
           }}
         >
-          <div style={{ color: "rgba(52,211,153,0.5)", marginBottom: "8px" }}>
+          <div style={{ color: "#c9a84c", opacity: 0.55, marginBottom: "8px" }}>
             <IconEbook size={56} />
           </div>
           <h2 style={{ fontSize: "1.8rem", color: "#f0f4f8" }}>E-book não encontrado</h2>
-          <p style={{ color: "#888", maxWidth: "420px" }}>
+          <p style={{ color: "#9baab8", maxWidth: "420px" }}>
             O material digital solicitado não está disponível no catálogo.
           </p>
           <Link
@@ -172,9 +176,9 @@ export default function EbookDetailPage() {
             style={{
               marginTop: "8px",
               padding: "12px 24px",
-              background: "#34d399",
-              color: "#0a0e0a",
-              borderRadius: "50px",
+              background: "#c9a84c",
+              color: "#0a0d14",
+              borderRadius: "12px",
               fontWeight: 700,
               textDecoration: "none",
             }}
@@ -194,20 +198,19 @@ export default function EbookDetailPage() {
       <Header />
       <main
         style={{
-          background: "linear-gradient(180deg, #091410 0%, #0a0d14 100%)",
+          background: "#080c14",
           minHeight: "100vh",
-          paddingTop: "90px",
+          paddingTop: "92px",
           paddingBottom: "80px",
         }}
       >
         <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 24px" }}>
-          {/* Navegação */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              marginBottom: "32px",
+              marginBottom: "28px",
               flexWrap: "wrap",
               gap: "12px",
             }}
@@ -218,57 +221,48 @@ export default function EbookDetailPage() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
-                color: "#9baab8",
+                color: "#f0f4f8",
                 textDecoration: "none",
-                fontSize: "0.92rem",
+                fontSize: "0.9rem",
                 fontWeight: 600,
                 padding: "8px 16px",
                 borderRadius: "50px",
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "#34d399";
-                e.currentTarget.style.borderColor = "#34d399";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "#9baab8";
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+                background: "#0d1320",
+                border: "1px solid rgba(255,255,255,0.12)",
               }}
             >
               ← Voltar aos E-books
             </Link>
 
-            <div style={{ fontSize: "0.85rem", color: "#5a6a7a" }}>
+            <div style={{ fontSize: "0.85rem", color: "#9baab8" }}>
               <span>E-books</span>
               <span style={{ margin: "0 8px" }}>/</span>
-              <span style={{ color: "#34d399" }}>{ebook.categoria || "Geral"}</span>
+              <span style={{ color: "#c9a84c", fontWeight: 700 }}>{ebook.categoria || "Geral"}</span>
             </div>
           </div>
 
-          {/* Grid Principal */}
           <div
             className="ebook-detail-grid"
             style={{
               display: "grid",
               gridTemplateColumns: "360px 1fr",
-              gap: "48px",
+              gap: "42px",
               alignItems: "flex-start",
             }}
           >
             {/* Coluna Esquerda */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
               <div
                 style={{
                   position: "relative",
                   width: "100%",
                   aspectRatio: "3 / 4.2",
                   maxHeight: "500px",
-                  background: "#0b1612",
-                  borderRadius: "16px",
+                  background: "#101726",
+                  borderRadius: "18px",
                   overflow: "hidden",
-                  boxShadow: "0 24px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(52,211,153,0.2)",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                  boxShadow: "0 16px 36px rgba(0, 0, 0, 0.35)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -278,14 +272,10 @@ export default function EbookDetailPage() {
                   <img
                     src={ebook.capaUrl}
                     alt={ebook.titulo}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 ) : (
-                  <div style={{ opacity: 0.35, color: "#34d399" }}>
+                  <div style={{ opacity: 0.4, color: "#c9a84c" }}>
                     <IconEbook size={80} />
                   </div>
                 )}
@@ -295,42 +285,40 @@ export default function EbookDetailPage() {
                     position: "absolute",
                     top: "14px",
                     left: "14px",
-                    background: "rgba(52,211,153,0.92)",
-                    color: "#0a0d14",
+                    background: "rgba(201,168,76,0.15)",
+                    color: "#f0d080",
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    letterSpacing: "0.06em",
                     padding: "4px 12px",
                     borderRadius: "50px",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
                   }}
                 >
                   📱 E-book Digital
                 </span>
               </div>
 
-              {/* Bloco de Compra */}
               <div
                 style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(52,211,153,0.25)",
-                  borderRadius: "16px",
+                  background: "#0d1320",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                  borderRadius: "18px",
                   padding: "24px",
                   display: "flex",
                   flexDirection: "column",
-                  gap: "18px",
+                  gap: "16px",
+                  boxShadow: "0 4px 16px rgba(0, 0, 0, 0.35)",
                 }}
               >
                 <div>
-                  <span style={{ color: "#7a8a9a", fontSize: "0.8rem", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
+                  <span style={{ color: "#9baab8", fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 700 }}>
                     Preço de Acesso
                   </span>
                   <div
                     style={{
                       fontFamily: "var(--font-playfair), Georgia, serif",
-                      fontSize: "2.4rem",
-                      fontWeight: 700,
-                      color: "#34d399",
+                      fontSize: "2.35rem",
+                      fontWeight: 800,
+                      color: "#c9a84c",
                       lineHeight: 1.1,
                       marginTop: "4px",
                     }}
@@ -348,30 +336,28 @@ export default function EbookDetailPage() {
                       justifyContent: "center",
                       gap: "10px",
                       width: "100%",
-                      padding: "16px 20px",
-                      background: "linear-gradient(135deg, #10b981, #059669)",
-                      color: "#ffffff",
-                      fontWeight: 800,
-                      fontSize: "1.05rem",
+                      padding: "15px 20px",
+                      background: "#c9a84c",
+                      color: "#0a0d14",
+                      fontWeight: 700,
+                      fontSize: "1.02rem",
                       borderRadius: "12px",
                       textDecoration: "none",
                       textAlign: "center",
-                      boxShadow: "0 10px 25px rgba(16, 185, 129, 0.25)",
-                      transition: "transform 0.2s ease, box-shadow 0.2s ease",
                     }}
                   >
-                    <IconZap size={20} /> Comprar Agora ({precoFormatado})
+                    <IconZap size={19} /> Comprar Agora ({precoFormatado})
                   </Link>
                 ) : (
                   <button
                     disabled
                     style={{
                       width: "100%",
-                      padding: "16px",
-                      background: "rgba(255,255,255,0.06)",
-                      color: "#666",
+                      padding: "15px",
+                      background: "#101726",
+                      color: "#6b7280",
                       borderRadius: "12px",
-                      border: "1px solid rgba(255,255,255,0.08)",
+                      border: "1px solid rgba(255,255,255,0.14)",
                       cursor: "not-allowed",
                       fontWeight: 600,
                     }}
@@ -380,39 +366,39 @@ export default function EbookDetailPage() {
                   </button>
                 )}
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#a5b4c4" }}>
-                    <IconCheck size={16} style={{ color: "#34d399", flexShrink: 0 }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#9baab8" }}>
+                    <IconCheck size={16} style={{ color: "#c9a84c", flexShrink: 0 }} />
                     <span>Download imediato em PDF</span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#a5b4c4" }}>
-                    <IconCheck size={16} style={{ color: "#34d399", flexShrink: 0 }} />
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#9baab8" }}>
+                    <IconCheck size={16} style={{ color: "#c9a84c", flexShrink: 0 }} />
                     <span>Acesso vitalício no celular, tablet e PC</span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#a5b4c4" }}>
-                    <IconLock size={16} style={{ color: "#34d399", flexShrink: 0 }} />
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", color: "#9baab8" }}>
+                    <IconLock size={16} style={{ color: "#c9a84c", flexShrink: 0 }} />
                     <span>Pagamento seguro via M-Pesa / e-Mola</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Coluna Direita: Título, Autor e DESCRIÇÃO */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
+            {/* Coluna Direita */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
                   <span
                     style={{
                       display: "inline-block",
-                      background: "rgba(52,211,153,0.15)",
-                      color: "#34d399",
-                      border: "1px solid rgba(52,211,153,0.3)",
+                      background: "rgba(201,168,76,0.15)",
+                      color: "#f0d080",
+                      border: "1px solid rgba(201,168,76,0.3)",
                       padding: "5px 14px",
                       borderRadius: "50px",
                       fontSize: "0.78rem",
                       fontWeight: 700,
                       textTransform: "uppercase",
-                      letterSpacing: "0.08em",
+                      letterSpacing: "0.06em",
                     }}
                   >
                     {ebook.categoria || "E-book"}
@@ -423,15 +409,15 @@ export default function EbookDetailPage() {
                       display: "inline-flex",
                       alignItems: "center",
                       gap: "6px",
-                      color: "#c9a84c",
-                      fontSize: "0.85rem",
-                      fontWeight: 600,
-                      background: "rgba(201,168,76,0.1)",
+                      color: "#fbbf24",
+                      fontSize: "0.84rem",
+                      fontWeight: 700,
+                      background: "rgba(245,158,11,0.15)",
                       padding: "5px 12px",
                       borderRadius: "50px",
                     }}
                   >
-                    <IconStar size={14} filled /> 5.0 (Recomendado)
+                    <IconStar size={14} filled style={{ color: "#D97706" }} /> 5.0 (Recomendado)
                   </span>
 
                   <span
@@ -450,26 +436,25 @@ export default function EbookDetailPage() {
                 <h1
                   style={{
                     fontFamily: "var(--font-playfair), Georgia, serif",
-                    fontSize: "clamp(2rem, 4vw, 3.2rem)",
+                    fontSize: "clamp(1.9rem, 4vw, 3rem)",
                     fontWeight: 700,
                     color: "#f0f4f8",
-                    lineHeight: 1.2,
+                    lineHeight: 1.18,
                     marginBottom: "16px",
                   }}
                 >
                   {ebook.titulo}
                 </h1>
 
-                {/* AUTOR EM DESTAQUE */}
                 <div
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "10px",
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.08)",
+                    background: "#0d1320",
+                    border: "1px solid rgba(255,255,255,0.09)",
                     padding: "10px 18px",
-                    borderRadius: "12px",
+                    borderRadius: "14px",
                     maxWidth: "100%",
                   }}
                 >
@@ -478,35 +463,47 @@ export default function EbookDetailPage() {
                       width: "36px",
                       height: "36px",
                       borderRadius: "50%",
-                      background: "rgba(52,211,153,0.15)",
+                      background: "rgba(201,168,76,0.15)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      color: "#34d399",
+                      color: "#c9a84c",
                       flexShrink: 0,
                     }}
                   >
                     <IconUser size={18} />
                   </div>
                   <div>
-                    <span style={{ display: "block", color: "#7a8a9a", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>
-                      Autor da Obra
+                    <span style={{ display: "block", color: "#6b7280", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>
+                      Autor / Publicado por
                     </span>
-                    <strong style={{ color: "#f0f4f8", fontSize: "1.1rem", fontWeight: 700 }}>
-                      {ebook.autor || "Autor Especialista"}
-                    </strong>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                      <strong style={{ color: "#f0f4f8", fontSize: "1.05rem", fontWeight: 700 }}>
+                        {ebook.autor || ebook.vendedorNome || "Autor Especialista"}
+                      </strong>
+                      <Link
+                        href={`/autor/${ebook.vendedorSlug || "sabedoria-digital"}`}
+                        style={{
+                          fontSize: "0.78rem",
+                          color: "#c9a84c",
+                          fontWeight: 700,
+                          textDecoration: "none",
+                        }}
+                      >
+                        Ver loja do autor →
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* CARTÃO DE DESCRIÇÃO DA OBRA */}
               <div
                 style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.08)",
+                  background: "#0d1320",
+                  border: "1px solid rgba(255,255,255,0.09)",
                   borderRadius: "20px",
-                  padding: "32px",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
+                  padding: "28px",
+                  boxShadow: "0 4px 16px rgba(0, 0, 0, 0.35)",
                 }}
               >
                 <div
@@ -514,9 +511,9 @@ export default function EbookDetailPage() {
                     display: "flex",
                     alignItems: "center",
                     gap: "10px",
-                    marginBottom: "20px",
-                    paddingBottom: "16px",
-                    borderBottom: "1px solid rgba(255,255,255,0.06)",
+                    marginBottom: "18px",
+                    paddingBottom: "14px",
+                    borderBottom: "1px solid rgba(255,255,255,0.07)",
                   }}
                 >
                   <div
@@ -524,11 +521,11 @@ export default function EbookDetailPage() {
                       width: "38px",
                       height: "38px",
                       borderRadius: "10px",
-                      background: "rgba(52,211,153,0.15)",
+                      background: "rgba(201,168,76,0.15)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      color: "#34d399",
+                      color: "#c9a84c",
                     }}
                   >
                     <IconFileText size={20} />
@@ -537,7 +534,7 @@ export default function EbookDetailPage() {
                     <h2
                       style={{
                         fontFamily: "var(--font-playfair), Georgia, serif",
-                        fontSize: "1.45rem",
+                        fontSize: "1.4rem",
                         fontWeight: 700,
                         color: "#f0f4f8",
                         margin: 0,
@@ -545,7 +542,7 @@ export default function EbookDetailPage() {
                     >
                       Descrição do E-book
                     </h2>
-                    <span style={{ color: "#7a8a9a", fontSize: "0.82rem" }}>
+                    <span style={{ color: "#6b7280", fontSize: "0.82rem" }}>
                       Conteúdo e objetivo deste material prático
                     </span>
                   </div>
@@ -553,78 +550,63 @@ export default function EbookDetailPage() {
 
                 <div
                   style={{
-                    color: "rgba(240,244,248,0.9)",
-                    fontSize: "1.08rem",
-                    lineHeight: 1.85,
+                    color: "#e2e8f0",
+                    fontSize: "1.03rem",
+                    lineHeight: 1.8,
                     whiteSpace: "pre-line",
                   }}
                 >
                   {ebook.descricao && ebook.descricao.trim().length > 0 ? (
                     ebook.descricao
                   ) : (
-                    <span style={{ color: "#7a8a9a", fontStyle: "italic" }}>
+                    <span style={{ color: "#6b7280", fontStyle: "italic" }}>
                       Nenhuma descrição detalhada foi informada para este e-book no momento.
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Informações Técnicas */}
               <div
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                  gap: "16px",
+                  gap: "14px",
                 }}
               >
-                <div
-                  style={{
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: "14px",
-                    padding: "18px 20px",
-                  }}
-                >
-                  <span style={{ display: "block", color: "#6a7a8a", fontSize: "0.78rem", textTransform: "uppercase", marginBottom: "4px" }}>
+                <div style={{ background: "#0d1320", border: "1px solid rgba(255,255,255,0.09)", borderRadius: "14px", padding: "16px 18px" }}>
+                  <span style={{ display: "block", color: "#6b7280", fontSize: "0.75rem", textTransform: "uppercase", marginBottom: "4px" }}>
                     Formato do Ficheiro
                   </span>
-                  <strong style={{ color: "#f0f4f8", fontSize: "0.95rem" }}>
+                  <strong style={{ color: "#f0f4f8", fontSize: "0.94rem" }}>
                     PDF Digital (Leitura Imediata)
                   </strong>
                 </div>
 
-                <div
-                  style={{
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: "14px",
-                    padding: "18px 20px",
-                  }}
-                >
-                  <span style={{ display: "block", color: "#6a7a8a", fontSize: "0.78rem", textTransform: "uppercase", marginBottom: "4px" }}>
+                <div style={{ background: "#0d1320", border: "1px solid rgba(255,255,255,0.09)", borderRadius: "14px", padding: "16px 18px" }}>
+                  <span style={{ display: "block", color: "#6b7280", fontSize: "0.75rem", textTransform: "uppercase", marginBottom: "4px" }}>
                     Entrega
                   </span>
-                  <strong style={{ color: "#34d399", fontSize: "0.95rem" }}>
+                  <strong style={{ color: "#c9a84c", fontSize: "0.94rem" }}>
                     Download Imediato após pagamento
                   </strong>
                 </div>
 
-                <div
-                  style={{
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: "14px",
-                    padding: "18px 20px",
-                  }}
-                >
-                  <span style={{ display: "block", color: "#6a7a8a", fontSize: "0.78rem", textTransform: "uppercase", marginBottom: "4px" }}>
+                <div style={{ background: "#0d1320", border: "1px solid rgba(255,255,255,0.09)", borderRadius: "14px", padding: "16px 18px" }}>
+                  <span style={{ display: "block", color: "#6b7280", fontSize: "0.75rem", textTransform: "uppercase", marginBottom: "4px" }}>
                     Compatibilidade
                   </span>
-                  <strong style={{ color: "#f0f4f8", fontSize: "0.95rem" }}>
+                  <strong style={{ color: "#f0f4f8", fontSize: "0.94rem" }}>
                     Celular, Computador, Tablet & Kindle
                   </strong>
                 </div>
               </div>
+
+              <AvaliacoesDenuncia
+                materialId={ebook.id}
+                materialTitulo={ebook.titulo}
+                materialTipo="ebook"
+                vendedorId={ebook.vendedorId}
+              />
             </div>
           </div>
         </div>
@@ -635,7 +617,7 @@ export default function EbookDetailPage() {
         @media (max-width: 860px) {
           .ebook-detail-grid {
             grid-template-columns: 1fr !important;
-            gap: 32px !important;
+            gap: 28px !important;
           }
         }
       `}</style>

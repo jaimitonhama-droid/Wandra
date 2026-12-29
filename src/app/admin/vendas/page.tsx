@@ -22,7 +22,11 @@ export interface TransacaoVenda {
   materialId?: string;
   itemTitulo: string;
   itemTipo: "livro" | "ebook" | "curso";
+  vendedorId?: string;
+  vendedorNome?: string;
   valor: number; // Em Meticais (MT)
+  valorPlataforma?: number;
+  valorLiquidoVendedor?: number;
   metodoPagamento: "M-Pesa" | "e-Mola" | "Transferência" | "Cartão";
   referencia: string; // Ex: Código de transação M-Pesa
   status: "aprovado" | "pendente" | "rejeitado";
@@ -90,7 +94,7 @@ export default function AdminVendas() {
           await addDoc(collection(db, "compras"), {
             usuarioId: vendaAtual.usuarioId,
             materialId: vendaAtual.materialId,
-            titulo: vendaAtual.itemTitulo || "Material Sabedoria Digital",
+            titulo: vendaAtual.itemTitulo || "Material KHARINA",
             tipo: vendaAtual.itemTipo || "livro",
             compradoEm: new Date().toISOString(),
             status: "liberado",
@@ -163,6 +167,10 @@ export default function AdminVendas() {
   // Cálculos financeiros
   const vendasAprovadas = vendas.filter((v) => v.status === "aprovado");
   const totalReceita = vendasAprovadas.reduce((acc, curr) => acc + (curr.valor || 0), 0);
+  const totalComissaoPlataforma = vendasAprovadas.reduce((acc, curr) => {
+    if (typeof curr.valorPlataforma === "number") return acc + curr.valorPlataforma;
+    return acc + (curr.vendedorId && curr.vendedorId !== "sabedoria-oficial" ? 0 : curr.valor || 0);
+  }, 0);
   const totalPendentes = vendas.filter((v) => v.status === "pendente").length;
   const totalTransacoes = vendas.length;
 
@@ -190,10 +198,10 @@ export default function AdminVendas() {
         marginBottom: "28px"
       }}>
         <div>
-          <h1 style={{ color: "#fff", fontSize: "28px", fontWeight: "700", margin: 0, fontFamily: "var(--font-serif, serif)" }}>
+          <h1 style={{ color: "#f0f4f8", fontSize: "28px", fontWeight: "700", margin: 0, fontFamily: "var(--font-serif, serif)" }}>
             Painel de Vendas & Faturamento
           </h1>
-          <p style={{ color: "#888", fontSize: "14px", margin: "6px 0 0" }}>
+          <p style={{ color: "#9baab8", fontSize: "14px", margin: "6px 0 0" }}>
             Acompanhe em tempo real transações móveis via M-Pesa, e-Mola e receita total em Meticais (MT).
           </p>
         </div>
@@ -205,14 +213,14 @@ export default function AdminVendas() {
             alignItems: "center",
             gap: "8px",
             padding: "10px 20px",
-            background: "linear-gradient(135deg, #c9a84c 0%, #b8902a 100%)",
+            background: "#c9a84c",
             color: "#0a0d14",
             fontWeight: "700",
             fontSize: "0.85rem",
             borderRadius: "10px",
             border: "none",
             cursor: "pointer",
-            boxShadow: "0 4px 14px rgba(201, 168, 76, 0.3)",
+            boxShadow: "0 4px 12px rgba(201, 168, 76, 0.25)",
           }}
         >
           <span>➕</span>
@@ -228,70 +236,76 @@ export default function AdminVendas() {
         marginBottom: "28px",
       }}>
         <div style={{
-          background: "linear-gradient(135deg, #0d1320, #0a1028)",
-          border: "1px solid rgba(255,255,255,0.07)",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
           borderRadius: "14px",
           padding: "20px",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
         }}>
           <span style={{ fontSize: "11px", fontWeight: "700", color: "#c9a84c", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-            Receita Total Aprovada
+            Receita Bruta Aprovada
           </span>
-          <div style={{ fontSize: "26px", fontWeight: "800", color: "#fff", margin: "8px 0 4px" }}>
+          <div style={{ fontSize: "26px", fontWeight: "800", color: "#f0f4f8", margin: "8px 0 4px" }}>
             {totalReceita.toLocaleString()} <span style={{ fontSize: "14px", color: "#c9a84c" }}>MT</span>
           </div>
-          <span style={{ fontSize: "11px", color: "#5a6a7a" }}>Transações concluídas</span>
+          <span style={{ fontSize: "11px", color: "#9baab8" }}>
+            Comissão Plataforma: {totalComissaoPlataforma.toLocaleString()} MT
+          </span>
         </div>
 
         <div style={{
-          background: "linear-gradient(135deg, #0d1320, #0a1028)",
-          border: "1px solid rgba(255,255,255,0.07)",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
           borderRadius: "14px",
           padding: "20px",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
         }}>
-          <span style={{ fontSize: "11px", fontWeight: "700", color: "#34d399", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <span style={{ fontSize: "11px", fontWeight: "700", color: "#f0d080", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Vendas Concluídas
           </span>
-          <div style={{ fontSize: "26px", fontWeight: "800", color: "#fff", margin: "8px 0 4px" }}>
+          <div style={{ fontSize: "26px", fontWeight: "800", color: "#f0f4f8", margin: "8px 0 4px" }}>
             {vendasAprovadas.length}
           </div>
-          <span style={{ fontSize: "11px", color: "#5a6a7a" }}>Pagamentos confirmados</span>
+          <span style={{ fontSize: "11px", color: "#9baab8" }}>Pagamentos confirmados</span>
         </div>
 
         <div style={{
-          background: "linear-gradient(135deg, #0d1320, #0a1028)",
-          border: "1px solid rgba(255,255,255,0.07)",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
           borderRadius: "14px",
           padding: "20px",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
         }}>
-          <span style={{ fontSize: "11px", fontWeight: "700", color: "#f59e0b", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <span style={{ fontSize: "11px", fontWeight: "700", color: "#fbbf24", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Aguardando Confirmação
           </span>
-          <div style={{ fontSize: "26px", fontWeight: "800", color: totalPendentes > 0 ? "#f59e0b" : "#fff", margin: "8px 0 4px" }}>
+          <div style={{ fontSize: "26px", fontWeight: "800", color: totalPendentes > 0 ? "#fbbf24" : "#f0f4f8", margin: "8px 0 4px" }}>
             {totalPendentes}
           </div>
-          <span style={{ fontSize: "11px", color: "#5a6a7a" }}>Comprovativos pendentes</span>
+          <span style={{ fontSize: "11px", color: "#9baab8" }}>Comprovativos pendentes</span>
         </div>
 
         <div style={{
-          background: "linear-gradient(135deg, #0d1320, #0a1028)",
-          border: "1px solid rgba(255,255,255,0.07)",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
           borderRadius: "14px",
           padding: "20px",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
         }}>
-          <span style={{ fontSize: "11px", fontWeight: "700", color: "#4a9eff", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <span style={{ fontSize: "11px", fontWeight: "700", color: "#9baab8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Total de Pedidos
           </span>
-          <div style={{ fontSize: "26px", fontWeight: "800", color: "#fff", margin: "8px 0 4px" }}>
+          <div style={{ fontSize: "26px", fontWeight: "800", color: "#f0f4f8", margin: "8px 0 4px" }}>
             {totalTransacoes}
           </div>
-          <span style={{ fontSize: "11px", color: "#5a6a7a" }}>Volume histórico</span>
+          <span style={{ fontSize: "11px", color: "#9baab8" }}>Volume histórico</span>
         </div>
       </div>
 
       {/* Barra de Filtros e Busca */}
       <div style={{
-        background: "rgba(255,255,255,0.02)",
-        border: "1px solid rgba(255,255,255,0.06)",
+        background: "#0d1320",
+        border: "1px solid rgba(255,255,255,0.09)",
         borderRadius: "14px",
         padding: "14px 18px",
         marginBottom: "20px",
@@ -300,21 +314,22 @@ export default function AdminVendas() {
         justifyContent: "space-between",
         flexWrap: "wrap",
         gap: "12px",
+        boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
       }}>
         {/* Abas de Status */}
-        <div style={{ display: "flex", gap: "6px" }}>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           {(["todos", "aprovado", "pendente", "rejeitado"] as const).map((st) => (
             <button
               key={st}
               onClick={() => setFiltroStatus(st)}
               style={{
-                padding: "6px 14px",
+                padding: "7px 14px",
                 borderRadius: "8px",
                 fontSize: "12px",
                 fontWeight: "600",
-                border: "none",
+                border: filtroStatus === st ? "1px solid #c9a84c" : "1px solid rgba(255,255,255,0.09)",
                 cursor: "pointer",
-                background: filtroStatus === st ? "#c9a84c" : "rgba(255,255,255,0.06)",
+                background: filtroStatus === st ? "#c9a84c" : "#080c14",
                 color: filtroStatus === st ? "#0a0d14" : "#9baab8",
                 transition: "all 0.2s",
                 textTransform: "capitalize",
@@ -334,16 +349,16 @@ export default function AdminVendas() {
             onChange={(e) => setTermoBusca(e.target.value)}
             style={{
               width: "100%",
-              padding: "7px 12px 7px 32px",
+              padding: "8px 12px 8px 32px",
               borderRadius: "8px",
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              color: "#fff",
+              background: "#080c14",
+              border: "1px solid rgba(255,255,255,0.14)",
+              color: "#f0f4f8",
               fontSize: "12px",
               outline: "none",
             }}
           />
-          <span style={{ position: "absolute", left: "10px", top: "7px", fontSize: "12px", color: "#5a6a7a" }}>
+          <span style={{ position: "absolute", left: "10px", top: "7px", fontSize: "12px", color: "#6b7280" }}>
             🔍
           </span>
         </div>
@@ -351,20 +366,21 @@ export default function AdminVendas() {
 
       {/* Tabela de Transações */}
       <div id="transacoes" style={{
-        background: "linear-gradient(135deg, #0d1320, #0a1028)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        background: "#0d1320",
+        border: "1px solid rgba(255,255,255,0.09)",
         borderRadius: "16px",
         overflow: "hidden",
+        boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
       }}>
         {loading ? (
-          <div style={{ padding: "48px", textAlign: "center", color: "#888" }}>
+          <div style={{ padding: "48px", textAlign: "center", color: "#9baab8" }}>
             Carregando transações do banco de dados...
           </div>
         ) : vendasFiltradas.length > 0 ? (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
               <thead>
-                <tr style={{ background: "rgba(255,255,255,0.03)", borderBottom: "1px solid rgba(255,255,255,0.08)", color: "#888", fontSize: "11px", textTransform: "uppercase" }}>
+                <tr style={{ background: "#080c14", borderBottom: "1px solid rgba(255,255,255,0.09)", color: "#9baab8", fontSize: "11px", textTransform: "uppercase" }}>
                   <th style={{ padding: "14px 18px" }}>Cliente</th>
                   <th style={{ padding: "14px 18px" }}>Material Adquirido</th>
                   <th style={{ padding: "14px 18px" }}>Valor (MT)</th>
@@ -379,16 +395,16 @@ export default function AdminVendas() {
                   <tr
                     key={item.id}
                     style={{
-                      borderBottom: "1px solid rgba(255,255,255,0.04)",
+                      borderBottom: "1px solid rgba(255,255,255,0.05)",
                       transition: "background 0.2s",
                     }}
                   >
                     {/* Cliente */}
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontWeight: "600", color: "#fff" }}>{item.clienteNome}</div>
-                      <div style={{ fontSize: "11px", color: "#888" }}>{item.clienteEmail}</div>
+                      <div style={{ fontWeight: "600", color: "#f0f4f8" }}>{item.clienteNome}</div>
+                      <div style={{ fontSize: "11px", color: "#9baab8" }}>{item.clienteEmail}</div>
                       {item.clienteTelefone && (
-                        <div style={{ fontSize: "10px", color: "#5a6a7a" }}>{item.clienteTelefone}</div>
+                        <div style={{ fontSize: "10px", color: "#6b7280" }}>{item.clienteTelefone}</div>
                       )}
                     </td>
 
@@ -400,33 +416,38 @@ export default function AdminVendas() {
                         textTransform: "uppercase",
                         padding: "2px 6px",
                         borderRadius: "4px",
-                        background: item.itemTipo === "ebook" ? "rgba(52, 211, 153, 0.15)" : item.itemTipo === "curso" ? "rgba(74, 158, 255, 0.15)" : "rgba(201, 168, 76, 0.15)",
-                        color: item.itemTipo === "ebook" ? "#34d399" : item.itemTipo === "curso" ? "#4a9eff" : "#c9a84c",
+                        background: item.itemTipo === "ebook" ? "rgba(201,168,76,0.15)" : item.itemTipo === "curso" ? "rgba(74,158,255,0.15)" : "rgba(245,158,11,0.15)",
+                        color: item.itemTipo === "ebook" ? "#f0d080" : item.itemTipo === "curso" ? "#c9a84c" : "#fbbf24",
                         marginRight: "6px",
                       }}>
                         {item.itemTipo}
                       </span>
-                      <span style={{ color: "#e2e8f0", fontWeight: "500" }}>{item.itemTitulo}</span>
+                      <span style={{ color: "#f0f4f8", fontWeight: "500" }}>{item.itemTitulo}</span>
                     </td>
 
                     {/* Valor */}
-                    <td style={{ padding: "14px 18px", fontWeight: "700", color: "#fff" }}>
-                      {item.valor.toLocaleString()} MT
+                    <td style={{ padding: "14px 18px", fontWeight: "700", color: "#c9a84c" }}>
+                      <div>{item.valor.toLocaleString()} MT</div>
+                      {item.vendedorNome && item.vendedorId !== "sabedoria-oficial" && (
+                        <div style={{ fontSize: "10.5px", color: "#9baab8", fontWeight: 500 }}>
+                          {item.vendedorNome} (Taxa: {item.valorPlataforma || 0} MT)
+                        </div>
+                      )}
                     </td>
 
                     {/* Método e Referência */}
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ color: "#e2e8f0", fontWeight: "600", fontSize: "12px", display: "flex", alignItems: "center", gap: "4px" }}>
+                      <div style={{ color: "#f0f4f8", fontWeight: "600", fontSize: "12px", display: "flex", alignItems: "center", gap: "4px" }}>
                         <span>{item.metodoPagamento === "M-Pesa" ? "🔴" : item.metodoPagamento === "e-Mola" ? "🟡" : "💳"}</span>
                         <span>{item.metodoPagamento}</span>
                       </div>
-                      <div style={{ fontSize: "10px", color: "#888", fontFamily: "monospace", marginTop: "2px" }}>
+                      <div style={{ fontSize: "10px", color: "#6b7280", fontFamily: "monospace", marginTop: "2px" }}>
                         Ref: {item.referencia}
                       </div>
                     </td>
 
                     {/* Data */}
-                    <td style={{ padding: "14px 18px", color: "#888", fontSize: "12px" }}>
+                    <td style={{ padding: "14px 18px", color: "#9baab8", fontSize: "12px" }}>
                       {new Date(item.data).toLocaleDateString("pt-MZ", {
                         day: "2-digit",
                         month: "2-digit",
@@ -447,22 +468,22 @@ export default function AdminVendas() {
                         textTransform: "uppercase",
                         background:
                           item.status === "aprovado"
-                            ? "rgba(16, 185, 129, 0.15)"
+                            ? "rgba(201,168,76,0.15)"
                             : item.status === "pendente"
-                            ? "rgba(245, 158, 11, 0.15)"
-                            : "rgba(239, 68, 68, 0.15)",
+                            ? "rgba(245,158,11,0.15)"
+                            : "rgba(239,68,68,0.15)",
                         color:
                           item.status === "aprovado"
-                            ? "#34d399"
+                            ? "#f0d080"
                             : item.status === "pendente"
                             ? "#fbbf24"
-                            : "#f87171",
+                            : "#fca5a5",
                         border: `1px solid ${
                           item.status === "aprovado"
-                            ? "rgba(16, 185, 129, 0.3)"
+                            ? "rgba(201,168,76,0.3)"
                             : item.status === "pendente"
-                            ? "rgba(245, 158, 11, 0.3)"
-                            : "rgba(239, 68, 68, 0.3)"
+                            ? "rgba(245,158,11,0.35)"
+                            : "rgba(239,68,68,0.35)"
                         }`,
                       }}>
                         {item.status === "aprovado" ? "✓ Aprovado" : item.status === "pendente" ? "⏳ Pendente" : "✕ Rejeitado"}
@@ -479,11 +500,11 @@ export default function AdminVendas() {
                             style={{
                               padding: "4px 8px",
                               borderRadius: "6px",
-                              background: "rgba(16, 185, 129, 0.2)",
-                              border: "1px solid rgba(16, 185, 129, 0.4)",
-                              color: "#34d399",
+                              background: "rgba(201,168,76,0.15)",
+                              border: "1px solid rgba(201,168,76,0.3)",
+                              color: "#f0d080",
                               fontSize: "11px",
-                              fontWeight: "600",
+                              fontWeight: "700",
                               cursor: "pointer",
                             }}
                           >
@@ -496,9 +517,9 @@ export default function AdminVendas() {
                           style={{
                             padding: "4px 8px",
                             borderRadius: "6px",
-                            background: "rgba(239, 68, 68, 0.1)",
-                            border: "1px solid rgba(239, 68, 68, 0.2)",
-                            color: "#f87171",
+                            background: "rgba(239,68,68,0.15)",
+                            border: "1px solid rgba(239,68,68,0.35)",
+                            color: "#fca5a5",
                             fontSize: "11px",
                             cursor: "pointer",
                           }}
@@ -516,19 +537,19 @@ export default function AdminVendas() {
           /* Estado Vazio */
           <div style={{ padding: "56px 24px", textAlign: "center" }}>
             <div style={{ fontSize: "40px", marginBottom: "12px" }}>💳</div>
-            <h3 style={{ color: "#fff", fontSize: "16px", fontWeight: "600", margin: "0 0 6px" }}>
+            <h3 style={{ color: "#f0f4f8", fontSize: "16px", fontWeight: "600", margin: "0 0 6px" }}>
               Nenhuma transação encontrada
             </h3>
-            <p style={{ color: "#777", fontSize: "13px", maxWidth: "420px", margin: "0 auto 20px" }}>
+            <p style={{ color: "#9baab8", fontSize: "13px", maxWidth: "420px", margin: "0 auto 20px" }}>
               Quando os clientes comprarem via M-Pesa, e-Mola ou quando registrar uma venda manual, elas aparecerão listadas aqui com atualização instantânea.
             </p>
             <button
               onClick={() => setModalAberto(true)}
               style={{
                 padding: "8px 18px",
-                background: "rgba(201, 168, 76, 0.15)",
-                color: "#c9a84c",
-                border: "1px solid rgba(201, 168, 76, 0.3)",
+                background: "#c9a84c",
+                color: "#0a0d14",
+                border: "none",
                 borderRadius: "8px",
                 fontSize: "12px",
                 fontWeight: "600",
@@ -546,7 +567,7 @@ export default function AdminVendas() {
         <div style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(0,0,0,0.75)",
+          background: "rgba(0, 0, 0, 0.75)",
           backdropFilter: "blur(4px)",
           zIndex: 100,
           display: "flex",
@@ -555,21 +576,21 @@ export default function AdminVendas() {
           padding: "16px",
         }}>
           <div style={{
-            background: "#0f1626",
-            border: "1px solid rgba(255,255,255,0.12)",
+            background: "#0d1320",
+            border: "1px solid rgba(255,255,255,0.09)",
             borderRadius: "16px",
             width: "100%",
             maxWidth: "480px",
             padding: "24px",
-            boxShadow: "0 20px 50px rgba(0,0,0,0.8)",
+            boxShadow: "0 20px 50px rgba(0, 0, 0, 0.65)",
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-              <h3 style={{ margin: 0, color: "#fff", fontSize: "17px", fontWeight: "700" }}>
+              <h3 style={{ margin: 0, color: "#f0f4f8", fontSize: "17px", fontWeight: "700" }}>
                 Registrar Venda / Pagamento
               </h3>
               <button
                 onClick={() => setModalAberto(false)}
-                style={{ background: "transparent", border: "none", color: "#888", fontSize: "16px", cursor: "pointer" }}
+                style={{ background: "transparent", border: "none", color: "#9baab8", fontSize: "16px", cursor: "pointer" }}
               >
                 ✕
               </button>
@@ -590,9 +611,9 @@ export default function AdminVendas() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: "8px",
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    color: "#fff",
+                    background: "#080c14",
+                    border: "1px solid rgba(255,255,255,0.14)",
+                    color: "#f0f4f8",
                     fontSize: "13px",
                     outline: "none",
                   }}
@@ -614,9 +635,9 @@ export default function AdminVendas() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "#fff",
+                      background: "#080c14",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#f0f4f8",
                       fontSize: "13px",
                       outline: "none",
                     }}
@@ -635,9 +656,9 @@ export default function AdminVendas() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "#fff",
+                      background: "#080c14",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#f0f4f8",
                       fontSize: "13px",
                       outline: "none",
                     }}
@@ -659,9 +680,9 @@ export default function AdminVendas() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: "8px",
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    color: "#fff",
+                    background: "#080c14",
+                    border: "1px solid rgba(255,255,255,0.14)",
+                    color: "#f0f4f8",
                     fontSize: "13px",
                     outline: "none",
                   }}
@@ -675,14 +696,14 @@ export default function AdminVendas() {
                   </label>
                   <select
                     value={novoTipo}
-                    onChange={(e) => setNovoTipo(e.target.value as any)}
+                    onChange={(e) => setNovoTipo(e.target.value as "livro" | "ebook" | "curso")}
                     style={{
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      background: "#121b2d",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "#fff",
+                      background: "#080c14",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#f0f4f8",
                       fontSize: "13px",
                       outline: "none",
                     }}
@@ -707,9 +728,9 @@ export default function AdminVendas() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "#fff",
+                      background: "#080c14",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#f0f4f8",
                       fontSize: "13px",
                       outline: "none",
                     }}
@@ -724,14 +745,14 @@ export default function AdminVendas() {
                   </label>
                   <select
                     value={novoMetodo}
-                    onChange={(e) => setNovoMetodo(e.target.value as any)}
+                    onChange={(e) => setNovoMetodo(e.target.value as "M-Pesa" | "e-Mola" | "Transferência")}
                     style={{
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      background: "#121b2d",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "#fff",
+                      background: "#080c14",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#f0f4f8",
                       fontSize: "13px",
                       outline: "none",
                     }}
@@ -755,9 +776,9 @@ export default function AdminVendas() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "#fff",
+                      background: "#080c14",
+                      border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#f0f4f8",
                       fontSize: "13px",
                       outline: "none",
                     }}
@@ -773,9 +794,9 @@ export default function AdminVendas() {
                     flex: 1,
                     padding: "10px",
                     borderRadius: "8px",
-                    background: "rgba(255,255,255,0.06)",
-                    border: "none",
-                    color: "#aaa",
+                    background: "#080c14",
+                    border: "1px solid rgba(255,255,255,0.14)",
+                    color: "#cbd5e1",
                     fontSize: "13px",
                     fontWeight: "600",
                     cursor: "pointer",
@@ -790,7 +811,7 @@ export default function AdminVendas() {
                     flex: 1,
                     padding: "10px",
                     borderRadius: "8px",
-                    background: "linear-gradient(135deg, #c9a84c 0%, #b8902a 100%)",
+                    background: "#c9a84c",
                     border: "none",
                     color: "#0a0d14",
                     fontSize: "13px",

@@ -25,8 +25,9 @@ export async function POST(req: Request) {
     console.log(`[CAPA ORIGINAL SALVA] -> ${nome} (${(buffer.length / 1024).toFixed(1)} KB)`);
 
     return NextResponse.json({ success: true, path: `/capas/${nome}` });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Erro ao salvar capa:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Erro interno";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

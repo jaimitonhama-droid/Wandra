@@ -238,7 +238,10 @@ export default function ExtrairCapasPage() {
 
         addLog("Buscando livros no Firestore...");
         const snapshot = await getDocs(collection(db, "livros"));
-        const docsNoBanco = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as any[];
+        const docsNoBanco = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as { titulo?: string }),
+        }));
 
         let contador = 0;
 
@@ -304,8 +307,9 @@ export default function ExtrairCapasPage() {
 
         addLog("\n🎉 PROCESSO CONCLUÍDO COM SUCESSO!");
         setConcluido(true);
-      } catch (err: any) {
-        addLog(`❌ Erro durante o processo: ${err.message}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        addLog(`❌ Erro durante o processo: ${msg}`);
       }
     }
 
@@ -318,8 +322,8 @@ export default function ExtrairCapasPage() {
         padding: "40px",
         maxWidth: "800px",
         margin: "0 auto",
-        background: "#0a0d14",
-        color: "#fff",
+        background: "#080c14",
+        color: "#f0f4f8",
         minHeight: "100vh",
         fontFamily: "sans-serif",
       }}
@@ -327,13 +331,13 @@ export default function ExtrairCapasPage() {
       <h1 style={{ color: "#c9a84c", marginBottom: "8px" }}>
         Extração de Capas Originais e Atualização de Descrições
       </h1>
-      <p style={{ color: "#888", marginBottom: "24px" }}>
+      <p style={{ color: "#9baab8", marginBottom: "24px" }}>
         Extraindo a 1ª página oficial de cada PDF em alta resolução e sincronizando com o Firestore...
       </p>
 
       <div
         style={{
-          background: "#161b26",
+          background: "rgba(255,255,255,0.09)",
           borderRadius: "8px",
           height: "16px",
           overflow: "hidden",
@@ -342,7 +346,7 @@ export default function ExtrairCapasPage() {
       >
         <div
           style={{
-            background: "linear-gradient(90deg, #c9a84c, #e0c068)",
+            background: "#c9a84c",
             height: "100%",
             width: `${progresso}%`,
             transition: "width 0.3s ease",
@@ -352,14 +356,15 @@ export default function ExtrairCapasPage() {
 
       <div
         style={{
-          background: "#10141d",
-          border: "1px solid #1f2737",
-          borderRadius: "8px",
+          background: "#0d1320",
+          border: "1px solid rgba(255,255,255,0.09)",
+          borderRadius: "12px",
           padding: "20px",
           fontSize: "14px",
           fontFamily: "monospace",
           maxHeight: "400px",
           overflowY: "auto",
+          color: "#f0f4f8",
         }}
       >
         {logs.map((l, i) => (

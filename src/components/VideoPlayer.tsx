@@ -1,20 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+
+interface YTPlayerInstance {
+  destroy?: () => void;
+}
+
+interface YTPlayerEvent {
+  target: {
+    playVideo: () => void;
+  };
+}
+
+interface YTNamespace {
+  Player: new (
+    elementId: string,
+    options: {
+      videoId: string;
+      playerVars?: Record<string, number>;
+      events?: {
+        onReady?: (event: YTPlayerEvent) => void;
+      };
+    }
+  ) => YTPlayerInstance;
+}
 
 declare global {
   interface Window {
-    YT: any;
-    onYouTubeIframeAPIReady: () => void;
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
   }
 }
 
-export default function VideoPlayer({ youtubeId, title = "Vídeo Aula" }: { youtubeId: string, title?: string }) {
-  const playerRef = useRef<any>(null);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false); // Default false before autoplay
-  const [isControlsVisible, setIsControlsVisible] = useState(false);
+export default function VideoPlayer({ youtubeId, title = "Vídeo Aula" }: { youtubeId: string; title?: string }) {
+  const playerRef = useRef<YTPlayerInstance | null>(null);
 
   useEffect(() => {
     // Carregar a API do YouTube
@@ -26,10 +45,11 @@ export default function VideoPlayer({ youtubeId, title = "Vídeo Aula" }: { yout
     }
 
     const initPlayer = () => {
-      if (playerRef.current && typeof playerRef.current.destroy === 'function') {
+      if (!window.YT?.Player) return;
+      if (playerRef.current && typeof playerRef.current.destroy === "function") {
         playerRef.current.destroy();
       }
-      
+
       playerRef.current = new window.YT.Player(`youtube-player-${youtubeId}`, {
         videoId: youtubeId,
         playerVars: {
@@ -40,19 +60,10 @@ export default function VideoPlayer({ youtubeId, title = "Vídeo Aula" }: { yout
           playsinline: 1,
         },
         events: {
-          onReady: (event: any) => {
-            setDuration(event.target.getDuration());
+          onReady: (event: YTPlayerEvent) => {
             event.target.playVideo();
           },
-          onStateChange: (event: any) => {
-            if (event.data === window.YT.PlayerState.PLAYING) {
-              setIsPlaying(true);
-              setDuration(event.target.getDuration());
-            } else {
-              setIsPlaying(false);
-            }
-          }
-        }
+        },
       });
     };
 
@@ -65,7 +76,7 @@ export default function VideoPlayer({ youtubeId, title = "Vídeo Aula" }: { yout
     }
 
     return () => {
-      if (playerRef.current && typeof playerRef.current.destroy === 'function') {
+      if (playerRef.current && typeof playerRef.current.destroy === "function") {
         playerRef.current.destroy();
       }
     };
@@ -73,6 +84,7 @@ export default function VideoPlayer({ youtubeId, title = "Vídeo Aula" }: { yout
 
   return (
     <div
+      aria-label={title}
       style={{
         position: "relative",
         width: "100%",

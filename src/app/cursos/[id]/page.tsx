@@ -2,293 +2,398 @@ import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { IconBook, IconStar, IconPlay } from "@/components/Icons";
-
+import AvaliacoesDenuncia from "@/components/AvaliacoesDenuncia";
+import { IconBook, IconStar, IconPlay, IconUser } from "@/components/Icons";
 import { getPlaylistVideos } from "@/services/youtube";
+import { fetchCursoById } from "@/utils/firestoreRest";
 
-// Base de dados das Playlists reais (copiado de aula/[aulaId]/page.tsx)
-const cursosDB: Record<string, any> = {
-  "PLuAV1DdzdhUZuNioOkcUsCy_vP1PQaRfH": {
-    id: "PLuAV1DdzdhUZuNioOkcUsCy_vP1PQaRfH",
-    titulo: "Curso de FOREX 2026 - Do Zero para Iniciantes",
-    youtubeId: "d3f6dgIAInI",
-    instrutor: "Prof. António Mahumane",
-    categoria: "Negócios",
-    preco: "950 MT",
-    duracao: "8h 30min",
-    aulas: 42,
-    alunos: 1234,
-    avaliacao: 4.9,
-    nivel: "Iniciante",
-    descricao:
-      "Aprenda a investir em Forex de forma profissional. Este curso cobre desde conceitos básicos até análise técnica e fundamentalista.",
-    modulos: [
-      { titulo: "Lista de Reprodução", aulas: 0 },
-    ],
-    cor: "#0f2940",
-  },
-  "PLnZYFysZKTEw3rpytHVDTo5ph-DbfjjBS": {
-    id: "PLnZYFysZKTEw3rpytHVDTo5ph-DbfjjBS",
-    titulo: "Curso de Dropshipping Nacional em Moçambique",
-    youtubeId: "o05s1jny60A",
-    instrutor: "Prof. António Mahumane",
-    categoria: "Negócios",
-    preco: "950 MT",
-    duracao: "6h 00min",
-    aulas: 15,
-    alunos: 850,
-    avaliacao: 4.8,
-    nivel: "Intermédio",
-    descricao:
-      "Aprenda a criar sua loja virtual e vender sem estoque usando estratégias de dropshipping adaptadas para o mercado nacional.",
-    modulos: [
-      { titulo: "Lista de Reprodução", aulas: 0 },
-    ],
-    cor: "#1f1430",
+export const dynamic = "force-dynamic";
+
+export default async function CursoDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const curso = await fetchCursoById(id);
+
+  if (!curso) {
+    return (
+      <>
+        <Header />
+        <main
+          style={{
+            background: "#080c14",
+            minHeight: "100vh",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#f0f4f8",
+            padding: "40px 20px",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ fontSize: "2.5rem", marginBottom: "12px" }}>🎓</div>
+          <h1 style={{ fontSize: "1.6rem", marginBottom: "8px" }}>Curso não encontrado</h1>
+          <p style={{ color: "#9baab8", marginBottom: "20px" }}>
+            Este curso pode ter sido removido ou ainda estar em moderação.
+          </p>
+          <Link
+            href="/cursos"
+            style={{
+              padding: "12px 24px",
+              borderRadius: "12px",
+              background: "#c9a84c",
+              color: "#0a0d14",
+              fontWeight: 700,
+              textDecoration: "none",
+            }}
+          >
+            Ver Todos os Cursos
+          </Link>
+        </main>
+        <Footer />
+      </>
+    );
   }
-};
 
-const cursoMockFallback = {
-  id: "c1",
-  titulo: "Gestão Financeira para Empreendedores",
-  youtubeId: "d3f6dgIAInI",
-  instrutor: "Prof. António Mahumane",
-  categoria: "Negócios",
-  preco: "1.200 MT",
-  duracao: "8h 30min",
-  aulas: 42,
-  alunos: 1234,
-  avaliacao: 4.9,
-  nivel: "Intermédio",
-  descricao:
-    "Aprenda a gerir as finanças da sua empresa de forma profissional. Este curso cobre desde conceitos básicos de contabilidade até análise de viabilidade de projetos e planeamento financeiro estratégico.",
-  modulos: [
-    { titulo: "Módulo 1: Fundamentos da Gestão Financeira", aulas: 5 },
-    { titulo: "Módulo 2: Fluxo de Caixa e Capital de Giro", aulas: 8 },
-    { titulo: "Módulo 3: Análise de Custos e Precificação", aulas: 12 },
-    { titulo: "Módulo 4: Planeamento Estratégico", aulas: 17 },
-  ],
-  cor: "#0f2940",
-};
+  let modulos = curso.modulos || [];
+  const totalAulasFirestore = modulos.reduce((acc, m) => acc + (m.aulas?.length || 0), 0);
 
-export default async function CursoDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const { id } = resolvedParams;
-  
-  const cursoMock = cursosDB[id] ? { ...cursosDB[id] } : cursoMockFallback;
-  
-  if (cursosDB[id]) {
-    const videos = await getPlaylistVideos(id);
+  if (totalAulasFirestore <= 1 && curso.youtubePlaylistId) {
+    const videos = await getPlaylistVideos(curso.youtubePlaylistId).catch(() => []);
     if (videos.length > 0) {
-      cursoMock.modulos = [{ titulo: "Lista de Reprodução", aulas: videos.length }];
-      cursoMock.aulas = videos.length;
-      cursoMock.youtubeId = videos[0].id;
+      modulos = [
+        {
+          id: "mod-1",
+          titulo: "Conteúdo Programático do Curso",
+          aulas: videos.map(
+            (v: { id: string; titulo: string; youtubeId: string; duracao?: string }, idx: number) => ({
+              id: v.id,
+              titulo: v.titulo,
+              youtubeId: v.youtubeId,
+              duracao: v.duracao,
+              gratuita: idx === 0,
+            })
+          ),
+        },
+      ];
     }
   }
+
+  const totalAulas = modulos.reduce((acc, m) => acc + (m.aulas?.length || 0), 0);
+  const primeiraAula = modulos[0]?.aulas?.[0];
+  const heroYoutubeId = primeiraAula?.youtubeId || "d3f6dgIAInI";
+  const capa =
+    curso.capaUrl || `https://img.youtube.com/vi/${heroYoutubeId}/hqdefault.jpg`;
 
   return (
     <>
       <Header />
-      <main style={{ background: "#060910", minHeight: "100vh", paddingTop: "80px" }}>
-        {/* Banner do Curso */}
-        <section
-          style={{
-            background: `linear-gradient(135deg, ${cursoMock.cor}, #060910)`,
-            padding: "60px 40px",
-            borderBottom: "1px solid rgba(255,255,255,0.05)",
-          }}
-        >
+      <main style={{ background: "#080c14", minHeight: "100vh", paddingTop: "88px" }}>
+        <section style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px 24px 0" }}>
           <div
             style={{
-              maxWidth: "1200px",
-              margin: "0 auto",
+              background: "#0d1320",
+              border: "1px solid rgba(255,255,255,0.09)",
+              borderRadius: "22px",
+              padding: "36px",
+              boxShadow: "0 6px 22px rgba(0, 0, 0, 0.35)",
               display: "flex",
-              gap: "60px",
+              gap: "40px",
               alignItems: "center",
               flexWrap: "wrap",
             }}
           >
             {/* Info Principal */}
-            <div style={{ flex: "1 1 500px" }}>
+            <div style={{ flex: "1 1 480px" }}>
               <div
                 style={{
                   display: "inline-block",
-                  background: "rgba(74,158,255,0.15)",
-                  color: "#4a9eff",
-                  padding: "6px 14px",
+                  background: "rgba(201,168,76,0.15)",
+                  color: "#f0d080",
+                  padding: "5px 14px",
                   borderRadius: "50px",
-                  fontSize: "0.8rem",
+                  fontSize: "0.78rem",
                   fontWeight: 700,
-                  marginBottom: "20px",
+                  marginBottom: "14px",
                 }}
               >
-                {cursoMock.categoria} · {cursoMock.nivel}
+                {curso.categoria} {curso.nivel ? `· ${curso.nivel}` : ""}
               </div>
               <h1
                 style={{
                   fontFamily: "var(--font-playfair), Georgia, serif",
-                  fontSize: "clamp(2rem, 4vw, 3rem)",
+                  fontSize: "clamp(1.85rem, 4vw, 2.8rem)",
                   fontWeight: 700,
                   color: "#f0f4f8",
-                  lineHeight: 1.2,
+                  lineHeight: 1.18,
+                  marginBottom: "16px",
+                }}
+              >
+                {curso.titulo}
+              </h1>
+
+              {/* Link para Página do Instrutor / Vendedor */}
+              <div style={{ marginBottom: "18px" }}>
+                <Link
+                  href={`/autor/${curso.vendedorSlug || "sabedoria-digital"}`}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "8px 16px",
+                    borderRadius: "12px",
+                    background: "#080c14",
+                    border: "1px solid rgba(255,255,255,0.09)",
+                    color: "#f0f4f8",
+                    textDecoration: "none",
+                    fontSize: "0.88rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  <IconUser size={16} style={{ color: "#c9a84c" }} />
+                  <span>Instrutor: {curso.vendedorNome || "KHARINA"}</span>
+                  <span style={{ color: "#c9a84c", fontSize: "0.78rem", fontWeight: 700 }}>Ver loja →</span>
+                </Link>
+              </div>
+
+              <p
+                style={{
+                  color: "#9baab8",
+                  fontSize: "1rem",
+                  lineHeight: 1.7,
                   marginBottom: "20px",
                 }}
               >
-                {cursoMock.titulo}
-              </h1>
-              <p
-                style={{
-                  color: "rgba(240,244,248,0.7)",
-                  fontSize: "1.05rem",
-                  lineHeight: 1.7,
-                  marginBottom: "30px",
-                }}
-              >
-                {cursoMock.descricao}
+                {curso.descricao || curso.subtitulo || "Formação prática estruturada em módulos e vídeo-aulas exclusivas."}
               </p>
-              
-              <div style={{ display: "flex", gap: "24px", color: "#9baab8", fontSize: "0.9rem", alignItems: "center", flexWrap: "wrap" }}>
-                <span>{cursoMock.duracao}</span>
+
+              <div style={{ display: "flex", gap: "20px", color: "#9baab8", fontSize: "0.9rem", alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                  <IconBook size={16} /> {cursoMock.aulas} aulas
+                  <IconBook size={16} style={{ color: "#c9a84c" }} /> {totalAulas} {totalAulas === 1 ? "aula" : "aulas"} em vídeo
                 </span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", color: "#c9a84c" }}>
-                  <IconStar size={16} filled /> {cursoMock.avaliacao} ({cursoMock.alunos} alunos)
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", color: "#D97706", fontWeight: 600 }}>
+                  <IconStar size={16} filled />{" "}
+                  {curso.avaliacaoMedia ? `${curso.avaliacaoMedia.toFixed(1)} (${curso.totalAvaliacoes || 1})` : "Curso Verificado"}
                 </span>
               </div>
             </div>
 
-            {/* Cartão de Compra (Sidebar-like) */}
+            {/* Cartão de Compra */}
             <div
               style={{
-                flex: "1 1 340px",
-                maxWidth: "400px",
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                borderRadius: "24px",
-                padding: "32px",
-                backdropFilter: "blur(10px)",
+                flex: "1 1 320px",
+                maxWidth: "390px",
+                background: "#080c14",
+                border: "1px solid rgba(255,255,255,0.09)",
+                borderRadius: "20px",
+                padding: "24px",
               }}
             >
               <div
                 style={{
-                  height: "200px",
-                  background: "rgba(0,0,0,0.4)",
+                  height: "185px",
+                  background: "rgba(255,255,255,0.09)",
                   borderRadius: "12px",
-                  marginBottom: "24px",
+                  marginBottom: "18px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: "1px solid rgba(255,255,255,0.05)",
                   position: "relative",
-                  overflow: "hidden"
+                  overflow: "hidden",
                 }}
               >
                 <Image
-                  src={`https://img.youtube.com/vi/${cursoMock.youtubeId}/hqdefault.jpg`}
-                  alt="Video Cover"
+                  src={capa}
+                  alt={curso.titulo}
                   fill
                   unoptimized
-                  style={{ objectFit: "cover", opacity: 0.7 }}
+                  style={{ objectFit: "cover" }}
                 />
-                <div style={{ position: "absolute", zIndex: 1, width: "60px", height: "60px", background: "rgba(74, 158, 255, 0.9)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
-                  <IconPlay size={24} style={{ marginLeft: "3px" }} />
+                <div
+                  style={{
+                    position: "absolute",
+                    zIndex: 1,
+                    width: "56px",
+                    height: "56px",
+                    background: "#c9a84c",
+                    borderRadius: "50%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#0a0d14",
+                    boxShadow: "0 4px 16px rgba(201, 168, 76, 0.45)",
+                  }}
+                >
+                  <IconPlay size={22} style={{ marginLeft: "3px" }} />
                 </div>
               </div>
               <h2
                 style={{
                   fontFamily: "var(--font-playfair), Georgia, serif",
-                  fontSize: "2.2rem",
-                  fontWeight: 700,
-                  color: "#4a9eff",
-                  marginBottom: "20px",
+                  fontSize: "2.1rem",
+                  fontWeight: 800,
+                  color: "#c9a84c",
+                  marginBottom: "16px",
                 }}
               >
-                {cursoMock.preco}
+                {Number(curso.preco).toLocaleString()} MT
               </h2>
               <Link
-                href={`/checkout?cursoId=${cursoMock.id}`}
-                style={{
-                  display: "block",
-                  textAlign: "center",
-                  width: "100%",
-                  padding: "16px",
-                  background: "linear-gradient(135deg, #2563eb, #4a9eff)",
-                  color: "#fff",
-                  fontWeight: 700,
-                  fontSize: "1.1rem",
-                  borderRadius: "12px",
-                  textDecoration: "none",
-                  marginBottom: "16px",
-                  boxShadow: "0 10px 20px rgba(37, 99, 235, 0.2)",
-                }}
-              >
-                Comprar Agora
-              </Link>
-              
-              <Link 
-                href={`/cursos/${cursoMock.id}/aula/${cursoMock.id === 'PLuAV1DdzdhUZuNioOkcUsCy_vP1PQaRfH' ? 'd3f6dgIAInI' : cursoMock.id === 'PLnZYFysZKTEw3rpytHVDTo5ph-DbfjjBS' ? 'o05s1jny60A' : 'a1'}`}
+                href={`/checkout?cursoId=${curso.id}`}
                 style={{
                   display: "block",
                   textAlign: "center",
                   width: "100%",
                   padding: "14px",
-                  background: "rgba(255,255,255,0.05)",
-                  color: "#4a9eff",
-                  fontWeight: 600,
-                  fontSize: "0.95rem",
+                  background: "#c9a84c",
+                  color: "#0a0d14",
+                  fontWeight: 700,
+                  fontSize: "1.02rem",
                   borderRadius: "12px",
-                  border: "1px solid rgba(74,158,255,0.3)",
                   textDecoration: "none",
-                  marginBottom: "16px",
+                  marginBottom: "10px",
                 }}
               >
-                ▶ Entrar na Sala de Aula
+                Comprar Curso Agora
               </Link>
-              <p style={{ textAlign: "center", color: "#5a6a7a", fontSize: "0.8rem" }}>
-                Pagamento seguro via M-Pesa / e-Mola.
-                Acesso imediato e vitalício.
+
+              {primeiraAula && (
+                <Link
+                  href={`/cursos/${curso.id}/aula/${primeiraAula.id}`}
+                  style={{
+                    display: "block",
+                    textAlign: "center",
+                    width: "100%",
+                    padding: "12px",
+                    background: "#0d1320",
+                    color: "#c9a84c",
+                    fontWeight: 700,
+                    fontSize: "0.92rem",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(201,168,76,0.3)",
+                    textDecoration: "none",
+                    marginBottom: "12px",
+                  }}
+                >
+                  {primeiraAula.gratuita ? "▶ Assistir Prévia Grátis" : "▶ Entrar na Sala de Aula"}
+                </Link>
+              )}
+
+              <p style={{ textAlign: "center", color: "#6b7280", fontSize: "0.8rem", margin: 0 }}>
+                Pagamento seguro via M-Pesa / e-Mola. Acesso imediato e vitalício.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Módulos do Curso */}
-        <section style={{ padding: "80px 40px", maxWidth: "800px", margin: "0 auto" }}>
+        {/* Módulos e Aulas + Avaliações */}
+        <section style={{ padding: "44px 24px 72px", maxWidth: "900px", margin: "0 auto" }}>
           <h2
             style={{
               fontFamily: "var(--font-playfair), Georgia, serif",
-              fontSize: "1.8rem",
+              fontSize: "1.65rem",
               fontWeight: 700,
               color: "#f0f4f8",
-              marginBottom: "32px",
+              marginBottom: "22px",
             }}
           >
-            Conteúdo do Curso
+            Conteúdo do Curso ({totalAulas} aulas)
           </h2>
+
           <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {cursoMock.modulos.map((mod: any, i: number) => (
+            {modulos.map((mod, mIdx) => (
               <div
-                key={i}
+                key={mod.id || mIdx}
                 style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  borderRadius: "12px",
-                  padding: "24px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
+                  background: "#0d1320",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                  borderRadius: "16px",
+                  overflow: "hidden",
                 }}
               >
-                <h3 style={{ color: "#f0f4f8", fontSize: "1.05rem", fontWeight: 600 }}>
-                  {mod.titulo}
-                </h3>
-                <span style={{ color: "#5a6a7a", fontSize: "0.85rem" }}>
-                  {mod.aulas} aulas
-                </span>
+                <div
+                  style={{
+                    padding: "16px 22px",
+                    background: "#101726",
+                    borderBottom: "1px solid rgba(255,255,255,0.09)",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "12px",
+                  }}
+                >
+                  <h3 style={{ color: "#f0f4f8", fontSize: "1.02rem", fontWeight: 700, margin: 0 }}>
+                    {mod.titulo}
+                  </h3>
+                  <span style={{ color: "#9baab8", fontSize: "0.82rem", whiteSpace: "nowrap" }}>
+                    {mod.aulas.length} {mod.aulas.length === 1 ? "aula" : "aulas"}
+                  </span>
+                </div>
+
+                <div>
+                  {mod.aulas.map((aula, aIdx) => (
+                    <div
+                      key={aula.id || aIdx}
+                      style={{
+                        padding: "13px 22px",
+                        borderBottom:
+                          aIdx < mod.aulas.length - 1
+                            ? "1px solid rgba(255,255,255,0.05)"
+                            : "none",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "12px",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                        <span style={{ color: "#c9a84c", fontSize: "0.82rem" }}>▶</span>
+                        <span style={{ color: "#f0f4f8", fontSize: "0.92rem", fontWeight: 500 }}>
+                          {aula.titulo}
+                        </span>
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        {aula.duracao && (
+                          <span style={{ color: "#6b7280", fontSize: "0.78rem" }}>{aula.duracao}</span>
+                        )}
+                        {aula.gratuita ? (
+                          <Link
+                            href={`/cursos/${curso.id}/aula/${aula.id}`}
+                            style={{
+                              fontSize: "0.75rem",
+                              fontWeight: 700,
+                              color: "#f0d080",
+                              background: "rgba(201,168,76,0.15)",
+                              border: "1px solid rgba(201,168,76,0.3)",
+                              padding: "4px 10px",
+                              borderRadius: "999px",
+                              textDecoration: "none",
+                            }}
+                          >
+                            Assistir Grátis
+                          </Link>
+                        ) : (
+                          <span style={{ fontSize: "0.75rem", color: "#6b7280" }}>🔒 Exclusiva</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
+
+          <AvaliacoesDenuncia
+            materialId={curso.id}
+            materialTitulo={curso.titulo}
+            materialTipo="curso"
+            vendedorId={curso.vendedorId}
+          />
         </section>
       </main>
       <Footer />

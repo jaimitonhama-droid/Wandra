@@ -113,7 +113,7 @@ export default function PwaRegister() {
         >
           <Image
             src="/logo.png"
-            alt="Logo Sabedoria Digital"
+            alt="Logo KHARINA"
             fill
             sizes="48px"
             style={{ objectFit: "cover" }}

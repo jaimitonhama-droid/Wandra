@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Sabedoria Digital | Livros, Cursos e E-books",
+  title: "KHARINA | Livros, Cursos e E-books",
   description:
     "A sua plataforma de conhecimento em Moçambique. Aceda a livros digitais, vídeo-aulas e e-books de alta qualidade. Aprenda a qualquer hora, em qualquer lugar.",
   keywords: "livros digitais, cursos online, ebooks, Moçambique, aprendizagem",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Sabedoria Digital",
+    title: "KHARINA",
   },
   icons: {
     icon: [

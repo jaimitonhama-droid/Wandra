@@ -9,8 +9,8 @@ export default function Footer() {
     <footer
       id="main-footer"
       style={{
-        background: "rgba(0,0,0,0.4)",
-        borderTop: "1px solid rgba(255,255,255,0.07)",
+        background: "#101726",
+        borderTop: "1px solid rgba(255,255,255,0.09)",
         padding: "48px 40px 32px",
       }}
     >
@@ -34,12 +34,12 @@ export default function Footer() {
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
               <div
                 style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: "8px",
+                  width: 36,
+                  height: 36,
+                  borderRadius: "10px",
                   overflow: "hidden",
-                  border: "1px solid rgba(56, 189, 248, 0.4)",
-                  background: "#071326",
+                  border: "1px solid rgba(201, 168, 76, 0.25)",
+                  background: "#c9a84c",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -49,9 +49,9 @@ export default function Footer() {
               >
                 <Image
                   src="/logo.png"
-                  alt="Logo Sabedoria Digital"
-                  width={34}
-                  height={34}
+                  alt="Logo KHARINA"
+                  width={36}
+                  height={36}
                   style={{ objectFit: "cover", width: "100%", height: "100%" }}
                 />
               </div>
@@ -59,34 +59,36 @@ export default function Footer() {
                 style={{
                   fontFamily: "var(--font-playfair), Georgia, serif",
                   fontWeight: 700,
-                  fontSize: "1.1rem",
-                  color: "#f0f4f8",
+                  fontSize: "1.15rem",
+                  color: "#ffffff",
+                  letterSpacing: "0.04em",
                 }}
               >
-                Sabedoria<span style={{ color: "#38bdf8" }}>Digital</span>
+                <span style={{ color: "#3B82F6" }}>K</span>HARINA
               </span>
             </div>
-            <p style={{ color: "#5a6a7a", fontSize: "0.88rem", lineHeight: 1.7, maxWidth: "260px" }}>
-              A sua plataforma de conhecimento em Moçambique. Aprenda com qualidade e confie nos melhores conteúdos digitais.
+            <p style={{ color: "#9baab8", fontSize: "0.88rem", lineHeight: 1.7, maxWidth: "280px" }}>
+              A sua plataforma e marketplace de conhecimento em Moçambique. Aprenda ou publique os seus livros e cursos com qualidade.
             </p>
           </div>
 
           {/* Links Plataforma */}
           <div>
-            <h4 style={{ color: "#f0f4f8", fontWeight: 700, fontSize: "0.9rem", marginBottom: "16px", letterSpacing: "0.05em" }}>
+            <h4 style={{ color: "#f0f4f8", fontWeight: 700, fontSize: "0.9rem", marginBottom: "16px", letterSpacing: "0.03em" }}>
               Plataforma
             </h4>
             {[
               { label: "Livros", href: "/livros" },
               { label: "Cursos", href: "/cursos" },
               { label: "E-books", href: "/ebooks" },
+              { label: "Quero Vender", href: "/quero-vender" },
             ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                style={{ display: "block", color: "#5a6a7a", textDecoration: "none", fontSize: "0.88rem", marginBottom: "10px", transition: "color 0.2s" }}
+                style={{ display: "block", color: "#9baab8", textDecoration: "none", fontSize: "0.88rem", marginBottom: "10px", transition: "color 0.2s" }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#c9a84c"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#5a6a7a"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#9baab8"; }}
               >
                 {item.label}
               </Link>
@@ -95,21 +97,21 @@ export default function Footer() {
 
           {/* Links Conta */}
           <div>
-            <h4 style={{ color: "#f0f4f8", fontWeight: 700, fontSize: "0.9rem", marginBottom: "16px", letterSpacing: "0.05em" }}>
+            <h4 style={{ color: "#f0f4f8", fontWeight: 700, fontSize: "0.9rem", marginBottom: "16px", letterSpacing: "0.03em" }}>
               Conta
             </h4>
             {[
               { label: "Criar Conta", href: "/criar-conta" },
               { label: "Entrar", href: "/entrar" },
               { label: "Minha Biblioteca", href: "/minha-conta" },
-              { label: "Meus Cursos", href: "/cursos" },
+              { label: "Painel do Vendedor", href: "/vendedor" },
             ].map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                style={{ display: "block", color: "#5a6a7a", textDecoration: "none", fontSize: "0.88rem", marginBottom: "10px", transition: "color 0.2s" }}
+                style={{ display: "block", color: "#9baab8", textDecoration: "none", fontSize: "0.88rem", marginBottom: "10px", transition: "color 0.2s" }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#c9a84c"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#5a6a7a"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#9baab8"; }}
               >
                 {item.label}
               </Link>
@@ -118,7 +120,7 @@ export default function Footer() {
 
           {/* Suporte */}
           <div>
-            <h4 style={{ color: "#f0f4f8", fontWeight: 700, fontSize: "0.9rem", marginBottom: "16px", letterSpacing: "0.05em" }}>
+            <h4 style={{ color: "#f0f4f8", fontWeight: 700, fontSize: "0.9rem", marginBottom: "16px", letterSpacing: "0.03em" }}>
               Suporte
             </h4>
             {[
@@ -130,9 +132,9 @@ export default function Footer() {
               <Link
                 key={item.label}
                 href={item.href}
-                style={{ display: "block", color: "#5a6a7a", textDecoration: "none", fontSize: "0.88rem", marginBottom: "10px", transition: "color 0.2s" }}
+                style={{ display: "block", color: "#9baab8", textDecoration: "none", fontSize: "0.88rem", marginBottom: "10px", transition: "color 0.2s" }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#c9a84c"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#5a6a7a"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#9baab8"; }}
               >
                 {item.label}
               </Link>
@@ -143,7 +145,7 @@ export default function Footer() {
         {/* Divider e Copyright */}
         <div
           style={{
-            borderTop: "1px solid rgba(255,255,255,0.07)",
+            borderTop: "1px solid rgba(255,255,255,0.14)",
             paddingTop: "24px",
             display: "flex",
             justifyContent: "space-between",
@@ -152,12 +154,12 @@ export default function Footer() {
             gap: "12px",
           }}
         >
-          <p style={{ color: "#5a6a7a", fontSize: "0.82rem" }}>
-            © {year} SabedoriaDigital. Todos os direitos reservados. Moçambique
+          <p style={{ color: "#9baab8", fontSize: "0.82rem" }}>
+            © {year} KHARINA. Todos os direitos reservados. Moçambique
           </p>
-          <p style={{ color: "#5a6a7a", fontSize: "0.82rem" }}>
+          <p style={{ color: "#9baab8", fontSize: "0.82rem" }}>
             Pagamentos seguros via{" "}
-            <span style={{ color: "#c9a84c", fontWeight: 600 }}>M-Pesa & e-Mola</span>
+            <span style={{ color: "#c9a84c", fontWeight: 700 }}>M-Pesa & e-Mola</span>
           </p>
         </div>
       </div>

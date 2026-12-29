@@ -48,7 +48,7 @@ export async function POST(req: Request) {
         clienteTelefone: customer.phone || "",
         usuarioId: metadata.usuarioId || null,
         materialId: metadata.materialId || "geral",
-        itemTitulo: metadata.titulo || "Material Sabedoria Digital",
+        itemTitulo: metadata.titulo || "Material KHARINA",
         itemTipo: "livro",
         valor: Number(amount),
         metodoPagamento: data.payment_method?.includes("emola") ? "e-Mola" : "M-Pesa",

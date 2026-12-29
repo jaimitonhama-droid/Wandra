@@ -6,13 +6,37 @@ import { useState, use, useEffect } from "react";
 import Header from "@/components/Header";
 import VideoPlayer from "@/components/VideoPlayer";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, doc, getDoc, query, where, getDocs } from "firebase/firestore";
 import { auth, db } from "@/services/firebase";
-
+import { isAdminEmail } from "@/utils/authRoles";
 import { getPlaylistVideos } from "@/services/youtube";
 
+interface AulaPlayerItem {
+  id: string;
+  titulo: string;
+  duracao: string;
+  youtubeId: string;
+  descricao?: string;
+  gratuita?: boolean;
+}
+
+interface ModuloPlayerItem {
+  id: string;
+  titulo: string;
+  aulas: AulaPlayerItem[];
+}
+
+interface CursoPlayerData {
+  id: string;
+  titulo: string;
+  preco: number;
+  vendedorId?: string;
+  youtubePlaylistId?: string;
+  modulos: ModuloPlayerItem[];
+}
+
 // Base de dados das Playlists reais
-const cursosDB: Record<string, any> = {
+const cursosDB: Record<string, CursoPlayerData> = {
   "PLuAV1DdzdhUZuNioOkcUsCy_vP1PQaRfH": {
     id: "PLuAV1DdzdhUZuNioOkcUsCy_vP1PQaRfH",
     titulo: "Curso de FOREX 2026 - Do Zero para Iniciantes",
@@ -51,11 +75,43 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
 
   const [user, setUser] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
+  const [loadingCurso, setLoadingCurso] = useState(true);
   const [temAcesso, setTemAcesso] = useState(false);
-  const [cursoAtual, setCursoAtual] = useState<any>(cursosDB[id] || Object.values(cursosDB)[0]);
+  const [cursoAtual, setCursoAtual] = useState<CursoPlayerData>(cursosDB[id] || Object.values(cursosDB)[0]);
   const [sidebarAberto, setSidebarAberto] = useState(true);
 
-  // 1. Verificar autenticação
+  // 1. Carregar definição do curso no Firestore (suporta cursos de vendedores e cursos migrados)
+  useEffect(() => {
+    let ativo = true;
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, "cursos", id)).catch(() => null);
+        if (ativo && snap?.exists()) {
+          const data = snap.data();
+          const mods = Array.isArray(data.modulos) ? data.modulos : [];
+          if (mods.length > 0) {
+            setCursoAtual({
+              id: snap.id,
+              titulo: String(data.titulo || "Curso Online"),
+              preco: Number(data.preco) || 0,
+              vendedorId: String(data.vendedorId || "sabedoria-oficial"),
+              youtubePlaylistId: data.youtubePlaylistId ? String(data.youtubePlaylistId) : undefined,
+              modulos: mods,
+            });
+          }
+        }
+      } catch {
+        // mantem fallback cursosDB
+      } finally {
+        if (ativo) setLoadingCurso(false);
+      }
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [id]);
+
+  // 2. Verificar autenticação e posse
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
@@ -66,8 +122,19 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
         return;
       }
 
+      if (isAdminEmail(currentUser.email)) {
+        setTemAcesso(true);
+        setLoadingAuth(false);
+        return;
+      }
+
       try {
-        // 2. Verificar se o usuário comprou este curso
+        if (cursoAtual?.vendedorId && cursoAtual.vendedorId === currentUser.uid) {
+          setTemAcesso(true);
+          setLoadingAuth(false);
+          return;
+        }
+
         const comprasQuery = query(
           collection(db, "compras"),
           where("usuarioId", "==", currentUser.uid),
@@ -78,7 +145,6 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
         if (!comprasSnap.empty) {
           setTemAcesso(true);
         } else {
-          // Verificar também na coleção vendas
           const vendasQuery = query(
             collection(db, "vendas"),
             where("usuarioId", "==", currentUser.uid),
@@ -96,35 +162,53 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
       }
     });
     return () => unsub();
-  }, [id]);
+  }, [id, cursoAtual?.vendedorId]);
 
-  // 3. Carregar lista de vídeos da playlist (só se tiver acesso)
+  // 3. Carregar lista de vídeos da playlist apenas para playlists YouTube legadas se precisar
   useEffect(() => {
     if (!temAcesso) return;
+    const playlistId = cursoAtual?.youtubePlaylistId || (cursosDB[id] ? id : null);
+    if (!playlistId) return;
+
     let isMounted = true;
-    getPlaylistVideos(id).then(videos => {
+    getPlaylistVideos(playlistId).then((videos) => {
       if (isMounted && videos.length > 0) {
-        setCursoAtual((prev: any) => ({
-          ...prev,
-          modulos: [
-            {
-              id: "m1",
-              titulo: "Lista de Reprodução",
-              aulas: videos,
-            }
-          ]
-        }));
+        setCursoAtual((prev: CursoPlayerData) => {
+          const totalAulas = (prev?.modulos || []).reduce(
+            (acc: number, m: ModuloPlayerItem) => acc + (m.aulas?.length || 0),
+            0
+          );
+          if (totalAulas > 2) return prev;
+          return {
+            ...prev,
+            modulos: [
+              {
+                id: "m1",
+                titulo: "Lista de Reprodução",
+                aulas: videos,
+              },
+            ],
+          };
+        });
       }
     });
-    return () => { isMounted = false; };
-  }, [id, temAcesso]);
+    return () => {
+      isMounted = false;
+    };
+  }, [id, temAcesso, cursoAtual?.youtubePlaylistId]);
 
   // Encontrar os dados da aula atual
-  let aulaAtual = cursoAtual.modulos[0].aulas[0];
-  let moduloAtualTitulo = cursoAtual.modulos[0].titulo;
+  let aulaAtual: AulaPlayerItem = cursoAtual?.modulos?.[0]?.aulas?.[0] || {
+    id: aulaId,
+    titulo: "Aula do Curso",
+    duracao: "Vídeo",
+    youtubeId: aulaId,
+    gratuita: false,
+  };
+  let moduloAtualTitulo = cursoAtual?.modulos?.[0]?.titulo || "Aulas";
 
-  cursoAtual.modulos.forEach((modulo: any) => {
-    modulo.aulas.forEach((aula: any) => {
+  (cursoAtual?.modulos || []).forEach((modulo: ModuloPlayerItem) => {
+    (modulo.aulas || []).forEach((aula: AulaPlayerItem) => {
       if (aula.id === aulaId) {
         aulaAtual = aula;
         moduloAtualTitulo = modulo.titulo;
@@ -132,14 +216,16 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
     });
   });
 
+  const podeAssistir = temAcesso || Boolean(aulaAtual?.gratuita);
+
   // ====== ESTADO: Carregando verificação de acesso ======
-  if (loadingAuth) {
+  if (loadingAuth || loadingCurso) {
     return (
       <>
         <Header />
-        <div style={{ minHeight: "100vh", background: "#060910", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "72px" }}>
+        <div style={{ minHeight: "100vh", background: "#080c14", display: "flex", alignItems: "center", justifyContent: "center", marginTop: "72px" }}>
           <div style={{ textAlign: "center", color: "#9baab8" }}>
-            <div style={{ width: "36px", height: "36px", border: "3px solid #4a9eff", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
+            <div style={{ width: "36px", height: "36px", border: "3px solid #c9a84c", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
             <p style={{ fontSize: "0.9rem" }}>A verificar o seu acesso...</p>
           </div>
           <style jsx>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
@@ -148,27 +234,27 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
     );
   }
 
-  // ====== ESTADO: Não tem acesso (não logado ou não comprou) ======
-  if (!temAcesso) {
-    const cursoInfo = cursosDB[id] || { titulo: "Curso Completo", preco: 950 };
+  // ====== ESTADO: Não tem acesso e não é aula gratuita ======
+  if (!podeAssistir) {
+    const cursoInfo = cursoAtual || cursosDB[id] || { titulo: "Curso Completo", preco: 950 };
     return (
       <>
         <Header />
-        <div style={{ minHeight: "100vh", background: "#060910", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", marginTop: "72px" }}>
+        <div style={{ minHeight: "100vh", background: "#080c14", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", marginTop: "72px" }}>
           <div style={{
             maxWidth: "480px",
             width: "100%",
-            background: "#0a0d14",
-            border: "1px solid rgba(74,158,255,0.2)",
+            background: "#0d1320",
+            border: "1px solid rgba(255,255,255,0.09)",
             borderRadius: "20px",
             padding: "40px 32px",
             textAlign: "center",
+            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.35)",
           }}>
-            {/* Ícone de cadeado */}
             <div style={{
               width: "72px", height: "72px",
-              background: "rgba(74,158,255,0.1)",
-              border: "1px solid rgba(74,158,255,0.3)",
+              background: "rgba(201,168,76,0.15)",
+              border: "1px solid rgba(201,168,76,0.3)",
               borderRadius: "50%",
               display: "flex", alignItems: "center", justifyContent: "center",
               margin: "0 auto 20px",
@@ -186,28 +272,25 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
               você precisa adquirir o acesso.
             </p>
 
-            {/* Botão principal de compra */}
             <Link
               href={`/checkout?cursoId=${id}`}
               style={{
                 display: "block",
                 width: "100%",
                 padding: "14px 20px",
-                background: "linear-gradient(135deg, #c9a84c, #e0c068)",
+                background: "#c9a84c",
                 color: "#0a0d14",
-                fontWeight: 800,
+                fontWeight: 700,
                 fontSize: "1rem",
                 borderRadius: "12px",
                 textDecoration: "none",
                 textAlign: "center",
                 marginBottom: "12px",
-                boxShadow: "0 8px 24px rgba(201,168,76,0.3)",
               }}
             >
               🎓 Desbloquear Curso Completo ({cursoInfo.preco} MT)
             </Link>
 
-            {/* Botão secundário de login */}
             {!user && (
               <Link
                 href={`/entrar?redirect=/cursos/${id}/aula/${aulaId}`}
@@ -215,9 +298,9 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
                   display: "block",
                   width: "100%",
                   padding: "12px 20px",
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  color: "#9baab8",
+                  background: "#080c14",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                  color: "#f0f4f8",
                   fontWeight: 600,
                   fontSize: "0.9rem",
                   borderRadius: "12px",
@@ -232,18 +315,17 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
 
             <Link
               href="/cursos"
-              style={{ fontSize: "0.82rem", color: "#5a6a7a", textDecoration: "none" }}
+              style={{ fontSize: "0.84rem", color: "#c9a84c", fontWeight: 600, textDecoration: "none" }}
             >
               ← Ver todos os cursos
             </Link>
 
-            {/* Benefícios */}
-            <div style={{ marginTop: "28px", paddingTop: "24px", borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", gap: "10px", textAlign: "left" }}>
+            <div style={{ marginTop: "24px", paddingTop: "20px", borderTop: "1px solid rgba(255,255,255,0.07)", display: "flex", flexDirection: "column", gap: "8px", textAlign: "left" }}>
               {[
                 "✅ Acesso imediato a todas as vídeo-aulas",
                 "✅ Conteúdo atualizado regularmente",
                 "✅ Acesso vitalício na sua área de estudante",
-                "✅ Pagamento seguro via M-Pesa",
+                "✅ Pagamento seguro via M-Pesa e e-Mola",
               ].map((b) => (
                 <p key={b} style={{ color: "#9baab8", fontSize: "0.83rem", margin: 0 }}>{b}</p>
               ))}
@@ -264,19 +346,19 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
         <main className="aula-main-content">
           <div style={{ width: "100%", maxWidth: "1000px" }}>
             <div style={{ marginBottom: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
-              <h1 className="aula-title" style={{ color: "#f0f4f8", fontSize: "1.6rem", fontWeight: 700, margin: 0, lineHeight: 1.3 }}>
+              <h1 className="aula-title" style={{ color: "#f0f4f8", fontSize: "1.55rem", fontWeight: 700, margin: 0, lineHeight: 1.3 }}>
                 {aulaAtual.titulo}
               </h1>
               <button
                 onClick={() => setSidebarAberto(!sidebarAberto)}
                 style={{
-                  background: "rgba(74,158,255,0.15)",
-                  border: "1px solid rgba(74,158,255,0.3)",
-                  color: "#4a9eff",
+                  background: "rgba(201,168,76,0.15)",
+                  border: "1px solid rgba(201,168,76,0.3)",
+                  color: "#f0d080",
                   padding: "8px 16px",
-                  borderRadius: "8px",
+                  borderRadius: "10px",
                   cursor: "pointer",
-                  fontWeight: 600,
+                  fontWeight: 700,
                   fontSize: "0.85rem",
                   display: "inline-flex",
                   alignItems: "center",
@@ -287,28 +369,28 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
               </button>
             </div>
             
-            <p style={{ color: "#4a9eff", fontSize: "0.9rem", marginBottom: "20px", fontWeight: 600 }}>
+            <p style={{ color: "#c9a84c", fontSize: "0.9rem", marginBottom: "18px", fontWeight: 700 }}>
               {moduloAtualTitulo}
             </p>
 
-            {/* Player de Vídeo */}
-            <div id="video-player-section" style={{ width: "100%", borderRadius: "12px", overflow: "hidden" }}>
+            {/* Player de Vídeo (Moldura escura só em volta do iframe) */}
+            <div id="video-player-section" style={{ width: "100%", borderRadius: "14px", overflow: "hidden", background: "#0F172A", boxShadow: "0 12px 32px rgba(22,34,24,0.12)" }}>
               <VideoPlayer youtubeId={aulaAtual.youtubeId} title={aulaAtual.titulo} />
             </div>
             
             <div
               style={{
-                marginTop: "24px",
+                marginTop: "22px",
                 padding: "20px",
-                background: "rgba(255,255,255,0.03)",
-                borderRadius: "12px",
-                border: "1px solid rgba(255,255,255,0.05)"
+                background: "#0d1320",
+                borderRadius: "14px",
+                border: "1px solid rgba(255,255,255,0.09)"
               }}
             >
               <h3 style={{ color: "#f0f4f8", marginBottom: "8px", fontSize: "1.05rem" }}>Materiais e Detalhes da Aula</h3>
               <p style={{ color: "#9baab8", fontSize: "0.88rem", lineHeight: 1.6, margin: 0 }}>
                 Os recursos adicionais, PDFs e apontamentos desta aula encontram-se disponíveis na sua área de estudante.
-                Aproveite o conteúdo e avance para a próxima aula na lista abaixo.
+                Aproveite o conteúdo e avance para a próxima aula na lista.
               </p>
             </div>
           </div>
@@ -317,27 +399,27 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
         {/* Sidebar com lista de aulas */}
         {sidebarAberto && (
           <aside className="aula-sidebar-content">
-            <div style={{ padding: "20px 24px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ padding: "20px 22px", borderBottom: "1px solid rgba(255,255,255,0.09)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <Link href="/cursos" style={{ color: "#9baab8", fontSize: "0.82rem", textDecoration: "none", display: "inline-block", marginBottom: "6px" }}>
+                <Link href="/cursos" style={{ color: "#c9a84c", fontSize: "0.82rem", fontWeight: 600, textDecoration: "none", display: "inline-block", marginBottom: "6px" }}>
                   ← Voltar a Cursos
                 </Link>
-                <h2 style={{ color: "#f0f4f8", fontSize: "1.1rem", fontWeight: 700, margin: 0 }}>
+                <h2 style={{ color: "#f0f4f8", fontSize: "1.08rem", fontWeight: 700, margin: 0 }}>
                   {cursoAtual.titulo}
                 </h2>
               </div>
             </div>
 
             <div style={{ flex: 1 }}>
-              {cursoAtual.modulos.map((modulo: any) => (
-                <div key={modulo.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                  <div style={{ padding: "14px 20px", background: "rgba(255,255,255,0.02)" }}>
-                    <h3 style={{ color: "#e2e8f0", fontSize: "0.9rem", fontWeight: 600, margin: 0 }}>
+              {cursoAtual.modulos.map((modulo: ModuloPlayerItem) => (
+                <div key={modulo.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+                  <div style={{ padding: "13px 20px", background: "#080c14" }}>
+                    <h3 style={{ color: "#f0f4f8", fontSize: "0.88rem", fontWeight: 700, margin: 0 }}>
                       {modulo.titulo}
                     </h3>
                   </div>
                   <div>
-                    {modulo.aulas.map((aula: any) => {
+                    {modulo.aulas.map((aula: AulaPlayerItem) => {
                       const isActive = aula.id === aulaId;
                       return (
                         <Link
@@ -352,22 +434,22 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
                             display: "flex",
                             alignItems: "center",
                             gap: "12px",
-                            padding: "14px 20px",
+                            padding: "13px 20px",
                             textDecoration: "none",
-                            background: isActive ? "rgba(74,158,255,0.12)" : "transparent",
-                            borderLeft: isActive ? "3px solid #4a9eff" : "3px solid transparent",
+                            background: isActive ? "rgba(201,168,76,0.15)" : "transparent",
+                            borderLeft: isActive ? "4px solid #c9a84c" : "4px solid transparent",
                             transition: "background 0.2s"
                           }}
                         >
                           <div
                             style={{
                               position: "relative",
-                              width: "90px",
-                              height: "55px",
+                              width: "86px",
+                              height: "52px",
                               borderRadius: "8px",
                               overflow: "hidden",
                               flexShrink: 0,
-                              border: isActive ? "2px solid #4a9eff" : "1px solid rgba(255,255,255,0.1)"
+                              border: isActive ? "2px solid #c9a84c" : "1px solid rgba(255,255,255,0.12)"
                             }}
                           >
                             <Image
@@ -378,14 +460,14 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
                               style={{ objectFit: "cover" }}
                             />
                             {isActive && (
-                              <div style={{ position: "absolute", inset: 0, background: "rgba(74,158,255,0.35)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                <span style={{ color: "#fff", fontSize: "1.1rem", textShadow: "0 2px 4px rgba(0,0,0,0.5)" }}>▶</span>
+                              <div style={{ position: "absolute", inset: 0, background: "rgba(201, 168, 76, 0.45)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                <span style={{ color: "#fff", fontSize: "1.05rem" }}>▶</span>
                               </div>
                             )}
                           </div>
                           <div style={{ flex: 1, overflow: "hidden" }}>
                             <p style={{ 
-                                color: isActive ? "#4a9eff" : "#f0f4f8", 
+                                color: isActive ? "#f0d080" : "#f0f4f8", 
                                 fontSize: "0.85rem", 
                                 margin: "0 0 4px 0", 
                                 fontWeight: isActive ? 700 : 500,
@@ -395,10 +477,7 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
                             }}>
                               {aula.titulo}
                             </p>
-                            <p style={{ color: "#9baab8", fontSize: "0.75rem", margin: "0 0 4px 0", display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                              Aula completa detalhando o tema passo a passo.
-                            </p>
-                            <p style={{ color: "#5a6a7a", fontSize: "0.7rem", margin: 0, fontWeight: 600 }}>
+                            <p style={{ color: "#6b7280", fontSize: "0.72rem", margin: 0, fontWeight: 600 }}>
                               ⏱ {aula.duracao === "Vídeo" ? "Vídeo Aula" : aula.duracao}
                             </p>
                           </div>
@@ -416,23 +495,23 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
       <style jsx>{`
         .aula-layout-wrapper {
           display: flex;
-          height: calc(100vh - 72px);
-          margin-top: 72px;
-          background: #060910;
+          height: calc(100vh - 68px);
+          margin-top: 68px;
+          background: #080c14;
         }
         .aula-main-content {
           flex: 1;
           overflow-y: auto;
-          padding: 32px;
+          padding: 28px;
           display: flex;
           flex-direction: column;
           align-items: center;
         }
         .aula-sidebar-content {
-          width: 360px;
+          width: 350px;
           flex-shrink: 0;
-          background: #0a0d14;
-          border-left: 1px solid rgba(255,255,255,0.08);
+          background: #0d1320;
+          border-left: 1px solid rgba(255,255,255,0.09);
           overflow-y: auto;
           display: flex;
           flex-direction: column;
@@ -452,7 +531,7 @@ export default function AulaPage({ params }: { params: Promise<{ id: string; aul
           .aula-sidebar-content {
             width: 100% !important;
             border-left: none !important;
-            border-top: 1px solid rgba(255,255,255,0.1) !important;
+            border-top: 1px solid rgba(255,255,255,0.09) !important;
             overflow-y: visible !important;
           }
         }
