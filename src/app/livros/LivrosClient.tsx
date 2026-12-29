@@ -7,6 +7,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FadeIn from "@/components/FadeIn";
+import BookMarquee from "@/components/BookMarquee";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/firebase";
 import { fetchPublicLivros, type LivroItem } from "@/utils/firestoreRest";
@@ -115,32 +116,31 @@ function LivrosClientInner({ initialLivros }: { initialLivros: LivroItem[] }) {
     <>
       <Header />
       <main style={{ background: "#0a0d14", minHeight: "100vh" }}>
-        {/* ===== HERO ===== */}
+        {/* ===== HERO SEM VELAS + ESTEIRA DE LIVROS REAIS ===== */}
         <section
           className="livros-hero"
           style={{
             position: "relative",
-            display: "flex",
-            alignItems: "flex-end",
+            background:
+              "linear-gradient(155deg, #090d16 0%, #0f1b2d 48%, #0a0d14 100%)",
+            borderBottom: "1px solid rgba(255,255,255,0.06)",
             overflow: "hidden",
           }}
         >
-          <Image
-            src="/hero_livros.jpg"
-            alt="Livraria Digital"
-            fill
-            priority
-            style={{ objectFit: "cover", objectPosition: "center" }}
-            sizes="100vw"
-          />
           <div
             style={{
               position: "absolute",
-              inset: 0,
+              top: "-20%",
+              right: "-5%",
+              width: "520px",
+              height: "520px",
+              borderRadius: "50%",
               background:
-                "linear-gradient(90deg, rgba(10,8,6,0.92) 40%, rgba(10,8,6,0.4) 100%)",
+                "radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 65%)",
+              pointerEvents: "none",
             }}
           />
+
           <div
             style={{
               position: "relative",
@@ -153,23 +153,23 @@ function LivrosClientInner({ initialLivros }: { initialLivros: LivroItem[] }) {
             <p
               style={{
                 color: "#c9a84c",
-                fontSize: "0.8rem",
+                fontSize: "0.78rem",
                 fontWeight: 700,
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                marginBottom: "12px",
+                marginBottom: "10px",
               }}
             >
-              Livraria Digital
+              Livraria Digital KHARINA
             </p>
             <h1
               style={{
                 fontFamily: "var(--font-playfair), Georgia, serif",
-                fontSize: "clamp(2rem, 5vw, 3.5rem)",
+                fontSize: "clamp(1.9rem, 4.6vw, 3.2rem)",
                 fontWeight: 700,
                 color: "#f0f4f8",
                 lineHeight: 1.15,
-                marginBottom: "16px",
+                marginBottom: "14px",
               }}
             >
               Obras que transformam
@@ -178,15 +178,17 @@ function LivrosClientInner({ initialLivros }: { initialLivros: LivroItem[] }) {
             </h1>
             <p
               style={{
-                color: "rgba(240,244,248,0.7)",
-                fontSize: "1rem",
-                maxWidth: "480px",
-                lineHeight: 1.7,
-                marginBottom: "28px",
+                color: "rgba(240,244,248,0.72)",
+                fontSize: "0.98rem",
+                maxWidth: "500px",
+                lineHeight: 1.65,
+                marginBottom: "24px",
               }}
             >
-              Centenas de livros digitais em PDF. Download imediato, acesso
-              vitalício, pagamento via carteira local.
+              {livros.length > 0
+                ? `${livros.length} livros e guias digitais em PDF.`
+                : "Livros e guias digitais em PDF."}{" "}
+              Download imediato, acesso vitalício e pagamento local via M-Pesa ou e-Mola.
             </p>
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
               <Link href="#colecao" className="btn-primary">
@@ -197,6 +199,45 @@ function LivrosClientInner({ initialLivros }: { initialLivros: LivroItem[] }) {
               </Link>
             </div>
           </div>
+
+          {/* Esteira / Rodapé do Hero com 6 livros reais deslizando suavemente */}
+          {(() => {
+            const priorityKeys = [
+              "o homem mais rico da babilônia",
+              "os segredos da mente milionária",
+              "meditações",
+              "manual de empreendedorismo",
+              "planejamento financeiro",
+              "marketing digital",
+            ];
+            const comCapa = livros.filter((l) => Boolean(l.capaUrl));
+            const escolhidos: LivroItem[] = [];
+            for (const key of priorityKeys) {
+              const match = comCapa.find((l) =>
+                l.titulo.toLowerCase().includes(key)
+              );
+              if (match && !escolhidos.some((e) => e.id === match.id)) {
+                escolhidos.push(match);
+              }
+            }
+            for (const item of comCapa) {
+              if (escolhidos.length >= 6) break;
+              if (!escolhidos.some((e) => e.id === item.id)) {
+                escolhidos.push(item);
+              }
+            }
+            return (
+              <BookMarquee
+                items={escolhidos.map((item) => ({
+                  id: item.id,
+                  href: `/livros/${item.id}`,
+                  titulo: item.titulo,
+                  preco: item.preco,
+                  capaUrl: item.capaUrl,
+                }))}
+              />
+            );
+          })()}
         </section>
 
         {/* ===== CATEGORIAS ===== */}
@@ -619,8 +660,8 @@ function LivrosClientInner({ initialLivros }: { initialLivros: LivroItem[] }) {
 
         <style>{`
           .livros-hero {
-            height: 480px;
-            padding: 0 40px 60px;
+            height: auto;
+            padding: 112px 40px 28px;
           }
           .livros-filtros {
             padding: 32px 40px 0;
@@ -631,8 +672,8 @@ function LivrosClientInner({ initialLivros }: { initialLivros: LivroItem[] }) {
           @media (max-width: 768px) {
             .livros-hero {
               height: auto !important;
-              min-height: 320px !important;
-              padding: 90px 16px 36px !important;
+              min-height: 0 !important;
+              padding: 88px 16px 22px !important;
             }
             .livros-filtros {
               padding: 24px 16px 0 !important;

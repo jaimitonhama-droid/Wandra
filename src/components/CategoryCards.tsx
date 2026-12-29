@@ -3,66 +3,301 @@
 import Link from "next/link";
 import Image from "next/image";
 import FadeIn from "@/components/FadeIn";
-import { IconBook, IconVideo, IconEbook } from "@/components/Icons";
+import { IconPlay } from "@/components/Icons";
 
-const categories = [
-  {
-    id: "livros",
-    href: "/livros",
-    icon: IconBook,
-    title: "Livros Digitais",
-    subtitle: "Obras Completas",
-    description:
-      "Centenas de livros digitais em PDF para ler a qualquer hora, em qualquer dispositivo.",
-    image: "/card_livros.jpg",
-    badge: "Mais Populares",
-    badgeColor: "#c9a84c",
-    stats: [
-      { value: "500+", label: "Títulos" },
-      { value: "30+", label: "Categorias" },
-    ],
-    accentColor: "#c9a84c",
-    delay: "0ms",
-  },
-  {
-    id: "cursos",
-    href: "/cursos",
-    icon: IconVideo,
-    title: "Vídeo-Aulas",
-    subtitle: "Cursos Completos",
-    description:
-      "Aprenda com especialistas através de aulas em vídeo de alta qualidade.",
-    image: "/card_cursos.jpg",
-    badge: "Em Destaque",
-    badgeColor: "#4a9eff",
-    stats: [
-      { value: "120+", label: "Cursos" },
-      { value: "50+", label: "Instrutores" },
-    ],
-    accentColor: "#4a9eff",
-    delay: "120ms",
-  },
-  {
-    id: "ebooks",
-    href: "/ebooks",
-    icon: IconEbook,
-    title: "E-books",
-    subtitle: "Guias Práticos",
-    description:
-      "Conteúdo directo e prático para aplicar imediatamente. Guias e manuais diversos.",
-    image: "/card_ebooks.jpg",
-    badge: "Novo",
-    badgeColor: "#34d399",
-    stats: [
-      { value: "200+", label: "E-books" },
-      { value: "Acesso", label: "Imediato" },
-    ],
-    accentColor: "#34d399",
-    delay: "240ms",
-  },
+export interface ShowcaseLivroPreview {
+  id: string;
+  titulo: string;
+  autor: string;
+  preco: number;
+  categoria?: string;
+  capaUrl?: string;
+  tipo?: string;
+}
+
+export interface ShowcaseCursoPreview {
+  id: string;
+  titulo: string;
+  preco: number;
+  categoria?: string;
+  capaUrl?: string;
+  youtubePlaylistId?: string;
+  aulasCount?: number;
+}
+
+interface CategoryCardsProps {
+  livrosCount?: number;
+  ebooksCount?: number;
+  cursosCount?: number;
+  minPrecoLivro?: number;
+  livrosPreview?: ShowcaseLivroPreview[];
+  ebooksPreview?: ShowcaseLivroPreview[];
+  cursosPreview?: ShowcaseCursoPreview[];
+  destaques?: ShowcaseLivroPreview[];
+}
+
+const FALLBACK_LIVROS_CAPAS = [
+  "/capas/capa_empreendedorismo.jpg",
+  "/capas/capa_financas.jpg",
+  "/capas/capa_marketing.jpg",
 ];
 
-export default function CategoryCards() {
+const FALLBACK_EBOOKS_CAPAS = [
+  "/capas/capa_gestao.jpg",
+  "/capas/capa_administracao.jpg",
+  "/capas/capa_lideranca-e-gestao-estrategica.jpg",
+];
+
+function FannedCovers({
+  covers,
+  altPrefix,
+}: {
+  covers: string[];
+  altPrefix: string;
+}) {
+  const c0 = covers[0] || FALLBACK_LIVROS_CAPAS[0];
+  const c1 = covers[1] || c0;
+  const c2 = covers[2] || covers[0] || FALLBACK_LIVROS_CAPAS[2];
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        height: "100%",
+        width: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background:
+          "radial-gradient(circle at 50% 65%, rgba(201,168,76,0.12) 0%, rgba(11,16,26,0.95) 75%)",
+        overflow: "hidden",
+        paddingTop: "12px",
+      }}
+    >
+      {/* Capa esquerda */}
+      <div
+        style={{
+          position: "relative",
+          width: "74px",
+          height: "106px",
+          borderRadius: "6px",
+          overflow: "hidden",
+          transform: "translateX(14px) translateY(8px) rotate(-8deg)",
+          boxShadow: "0 10px 24px rgba(0,0,0,0.55)",
+          border: "1px solid rgba(255,255,255,0.12)",
+          opacity: 0.85,
+          zIndex: 1,
+          flexShrink: 0,
+        }}
+      >
+        <Image
+          src={c1}
+          alt={`${altPrefix} em destaque`}
+          fill
+          unoptimized
+          sizes="80px"
+          style={{ objectFit: "cover" }}
+        />
+      </div>
+
+      {/* Capa central */}
+      <div
+        style={{
+          position: "relative",
+          width: "86px",
+          height: "122px",
+          borderRadius: "7px",
+          overflow: "hidden",
+          transform: "translateY(-2px)",
+          boxShadow: "0 16px 32px rgba(0,0,0,0.7)",
+          border: "1px solid rgba(201,168,76,0.35)",
+          zIndex: 3,
+          flexShrink: 0,
+        }}
+      >
+        <Image
+          src={c0}
+          alt={altPrefix}
+          fill
+          unoptimized
+          sizes="90px"
+          style={{ objectFit: "cover" }}
+        />
+      </div>
+
+      {/* Capa direita */}
+      <div
+        style={{
+          position: "relative",
+          width: "74px",
+          height: "106px",
+          borderRadius: "6px",
+          overflow: "hidden",
+          transform: "translateX(-14px) translateY(8px) rotate(8deg)",
+          boxShadow: "0 10px 24px rgba(0,0,0,0.55)",
+          border: "1px solid rgba(255,255,255,0.12)",
+          opacity: 0.85,
+          zIndex: 2,
+          flexShrink: 0,
+        }}
+      >
+        <Image
+          src={c2}
+          alt={`${altPrefix} adicional`}
+          fill
+          unoptimized
+          sizes="80px"
+          style={{ objectFit: "cover" }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function CategoryCards({
+  livrosCount = 0,
+  ebooksCount = 0,
+  cursosCount = 0,
+  minPrecoLivro = 15,
+  livrosPreview = [],
+  ebooksPreview = [],
+  cursosPreview = [],
+  destaques = [],
+}: CategoryCardsProps) {
+  const livrosCovers = [
+    ...livrosPreview.map((l) => l.capaUrl).filter((u): u is string => Boolean(u)),
+    ...FALLBACK_LIVROS_CAPAS,
+  ].slice(0, 3);
+
+  const ebooksCovers = [
+    ...ebooksPreview.map((e) => e.capaUrl).filter((u): u is string => Boolean(u)),
+    ...FALLBACK_EBOOKS_CAPAS,
+  ].slice(0, 3);
+
+  const cursoCapa =
+    cursosPreview[0]?.capaUrl || "https://img.youtube.com/vi/d3f6dgIAInI/hqdefault.jpg";
+  const cursoTitulo =
+    cursosPreview[0]?.titulo || "Aulas práticas passo a passo";
+
+  const cards = [
+    {
+      id: "livros",
+      href: "/livros",
+      title: "Livros Digitais",
+      description:
+        "Obras completas em PDF para ler no telemóvel ou computador, mesmo offline depois de baixar.",
+      footerText:
+        livrosCount > 0
+          ? `${livrosCount} títulos · Desde ${minPrecoLivro} MT`
+          : `10 categorias · Desde ${minPrecoLivro} MT`,
+      cta: "Ver livros →",
+      visual: <FannedCovers covers={livrosCovers} altPrefix="Capa de livro KHARINA" />,
+    },
+    {
+      id: "cursos",
+      href: "/cursos",
+      title: "Vídeo-Aulas",
+      description:
+        "Cursos gravados passo a passo para assistir ao teu ritmo e aplicar o conteúdo no mesmo dia.",
+      footerText:
+        cursosCount > 0
+          ? `${cursosCount} ${cursosCount === 1 ? "curso ativo" : "cursos ativos"} · Acesso vitalício`
+          : "Acesso vitalício · M-Pesa e e-Mola",
+      cta: "Ver aulas →",
+      visual: (
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "100%",
+            background: "#0b101a",
+            padding: "16px 18px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              height: "100%",
+              borderRadius: "10px",
+              overflow: "hidden",
+              border: "1px solid rgba(255,255,255,0.12)",
+              boxShadow: "0 12px 26px rgba(0,0,0,0.5)",
+            }}
+          >
+            <Image
+              src={cursoCapa}
+              alt={cursoTitulo}
+              fill
+              unoptimized
+              sizes="(max-width: 768px) 100vw, 340px"
+              style={{ objectFit: "cover" }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(to top, rgba(8,12,20,0.88) 0%, rgba(8,12,20,0.28) 55%, rgba(8,12,20,0.12) 100%)",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -56%)",
+                width: "42px",
+                height: "42px",
+                borderRadius: "50%",
+                background: "rgba(10, 13, 20, 0.8)",
+                border: "1px solid rgba(255,255,255,0.28)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#f0f4f8",
+              }}
+            >
+              <IconPlay size={16} style={{ marginLeft: "2px" }} />
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                bottom: "10px",
+                left: "12px",
+                right: "12px",
+                fontSize: "0.74rem",
+                color: "rgba(240,244,248,0.88)",
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {cursoTitulo}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "ebooks",
+      href: "/ebooks",
+      title: "E-books",
+      description:
+        "Guias curtos e práticos para resolver dúvidas específicas e aplicar no dia a dia sem rodeios.",
+      footerText:
+        ebooksCount > 0
+          ? `${ebooksCount} guias práticos · Download em PDF`
+          : "Leitura rápida · Download imediato",
+      cta: "Ver e-books →",
+      visual: <FannedCovers covers={ebooksCovers} altPrefix="Capa de e-book KHARINA" />,
+    },
+  ];
+
   return (
     <section
       id="categorias"
@@ -74,155 +309,74 @@ export default function CategoryCards() {
     >
       {/* Título da Secção */}
       <FadeIn>
-        <div style={{ textAlign: "center", marginBottom: "44px" }}>
-        <p
-          style={{
-            color: "#c9a84c",
-            fontSize: "0.8rem",
-            fontWeight: 700,
-            letterSpacing: "0.15em",
-            textTransform: "uppercase",
-            marginBottom: "10px",
-          }}
-        >
-          — Explore o nosso universo —
-        </p>
-        <h2
-          style={{
-            fontFamily: "var(--font-playfair), Georgia, serif",
-            fontSize: "clamp(1.6rem, 3.5vw, 2.4rem)",
-            fontWeight: 700,
-            color: "#f0f4f8",
-            lineHeight: 1.2,
-            marginBottom: "12px",
-          }}
-        >
-          Como deseja aprender hoje?
-        </h2>
-        <p
-          style={{
-            color: "#9baab8",
-            fontSize: "0.95rem",
-            maxWidth: "480px",
-            margin: "0 auto",
-            lineHeight: 1.6,
-          }}
-        >
-          Escolha a sua categoria e aceda a conteúdo de qualidade profissional,
-          criado para impulsionar o seu crescimento.
-        </p>
-      </div>
+        <div style={{ textAlign: "center", marginBottom: "40px" }}>
+          <h2
+            style={{
+              fontFamily: "var(--font-playfair), Georgia, serif",
+              fontSize: "clamp(1.6rem, 3.5vw, 2.35rem)",
+              fontWeight: 700,
+              color: "#f0f4f8",
+              lineHeight: 1.2,
+              marginBottom: "10px",
+            }}
+          >
+            Como deseja aprender hoje?
+          </h2>
+          <p
+            style={{
+              color: "#9baab8",
+              fontSize: "0.95rem",
+              maxWidth: "480px",
+              margin: "0 auto",
+              lineHeight: 1.6,
+            }}
+          >
+            Escolha o formato ideal para a sua rotina — com entrega direta após confirmação.
+          </p>
+        </div>
       </FadeIn>
 
-      {/* Grid de Cartões */}
+      {/* Grid de 3 Formatos */}
       <div className="category-grid">
-        {categories.map((cat) => (
+        {cards.map((cat) => (
           <Link
             key={cat.id}
             href={cat.href}
             id={`card-${cat.id}`}
             style={{
               textDecoration: "none",
-              display: "block",
+              display: "flex",
+              flexDirection: "column",
               borderRadius: "16px",
               overflow: "hidden",
-              position: "relative",
+              background: "#0d1320",
               border: "1px solid rgba(255,255,255,0.08)",
-              transition: "all 0.35s cubic-bezier(0.4, 0, 0.2, 1)",
-              animationDelay: cat.delay,
+              transition: "transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease",
             }}
             onMouseEnter={(e) => {
               const el = e.currentTarget as HTMLElement;
-              el.style.transform = "translateY(-6px) scale(1.01)";
-              el.style.borderColor = cat.accentColor + "55";
-              el.style.boxShadow = `0 20px 40px rgba(0,0,0,0.35), 0 0 0 1px ${cat.accentColor}22`;
+              el.style.transform = "translateY(-4px)";
+              el.style.borderColor = "rgba(201,168,76,0.38)";
+              el.style.boxShadow = "0 18px 36px rgba(0,0,0,0.4)";
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget as HTMLElement;
-              el.style.transform = "translateY(0) scale(1)";
+              el.style.transform = "translateY(0)";
               el.style.borderColor = "rgba(255,255,255,0.08)";
               el.style.boxShadow = "none";
             }}
           >
-            {/* Imagem — compacta */}
-            <div className="category-card-img" style={{ position: "relative" }}>
-              <Image
-                src={cat.image}
-                alt={cat.title}
-                fill
-                style={{ objectFit: "cover" }}
-                sizes="(max-width: 768px) 100vw, 380px"
-              />
-              {/* Overlay Gradiente */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: `linear-gradient(to top, rgba(10,13,20,1) 0%, rgba(10,13,20,0.3) 60%, transparent 100%)`,
-                }}
-              />
-              {/* Badge */}
-              <div
-                style={{
-                  position: "absolute",
-                  top: "12px",
-                  right: "12px",
-                  background: cat.badgeColor,
-                  color: "#0a0d14",
-                  fontSize: "0.68rem",
-                  fontWeight: 800,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  padding: "4px 10px",
-                  borderRadius: "50px",
-                }}
-              >
-                {cat.badge}
-              </div>
-              {/* Icon */}
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "-18px",
-                  left: "20px",
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "12px",
-                  background: "rgba(10,13,20,0.9)",
-                  border: `2px solid ${cat.accentColor}55`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: cat.accentColor,
-                  backdropFilter: "blur(10px)",
-                }}
-              >
-                <cat.icon size={20} />
-              </div>
-            </div>
+            <div className="category-card-img">{cat.visual}</div>
 
-            {/* Conteúdo do Cartão — compacto */}
             <div className="category-card-body">
-              <p
-                style={{
-                  color: cat.accentColor,
-                  fontSize: "0.7rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  marginBottom: "4px",
-                }}
-              >
-                {cat.subtitle}
-              </p>
               <h3
                 style={{
                   fontFamily: "var(--font-playfair), Georgia, serif",
-                  fontSize: "1.3rem",
+                  fontSize: "1.28rem",
                   fontWeight: 700,
                   color: "#f0f4f8",
                   marginBottom: "8px",
-                  lineHeight: 1.2,
+                  lineHeight: 1.25,
                 }}
               >
                 {cat.title}
@@ -230,56 +384,37 @@ export default function CategoryCards() {
               <p
                 style={{
                   color: "#9baab8",
-                  fontSize: "0.85rem",
+                  fontSize: "0.87rem",
                   lineHeight: 1.6,
-                  marginBottom: "16px",
+                  marginBottom: "18px",
+                  flex: 1,
                 }}
               >
                 {cat.description}
               </p>
 
-              {/* Stats + CTA em linha */}
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
+                  gap: "12px",
                   paddingTop: "14px",
                   borderTop: "1px solid rgba(255,255,255,0.07)",
                 }}
               >
-                <div style={{ display: "flex", gap: "16px" }}>
-                  {cat.stats.map((s) => (
-                    <div key={s.label} style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
-                      <span
-                        style={{
-                          fontSize: "1rem",
-                          fontWeight: 800,
-                          color: cat.accentColor,
-                        }}
-                      >
-                        {s.value}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: "0.7rem",
-                          color: "#5a6a7a",
-                        }}
-                      >
-                        {s.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
+                <span style={{ fontSize: "0.78rem", color: "#9baab8", fontWeight: 500 }}>
+                  {cat.footerText}
+                </span>
                 <span
                   style={{
-                    color: cat.accentColor,
-                    fontWeight: 600,
-                    fontSize: "0.82rem",
+                    color: "#c9a84c",
+                    fontWeight: 700,
+                    fontSize: "0.84rem",
+                    whiteSpace: "nowrap",
                   }}
                 >
-                  Explorar →
+                  {cat.cta}
                 </span>
               </div>
             </div>
@@ -287,9 +422,168 @@ export default function CategoryCards() {
         ))}
       </div>
 
+      {/* Livros reais em destaque na página inicial */}
+      {destaques.length > 0 && (
+        <div style={{ marginTop: "64px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              gap: "16px",
+              flexWrap: "wrap",
+              marginBottom: "24px",
+            }}
+          >
+            <div>
+              <h3
+                style={{
+                  fontFamily: "var(--font-playfair), Georgia, serif",
+                  fontSize: "clamp(1.25rem, 2.5vw, 1.7rem)",
+                  fontWeight: 700,
+                  color: "#f0f4f8",
+                  margin: "0 0 4px 0",
+                }}
+              >
+                Obras em destaque no catálogo
+              </h3>
+              <p style={{ color: "#9baab8", fontSize: "0.86rem", margin: 0 }}>
+                Títulos reais disponíveis agora para leitura em PDF.
+              </p>
+            </div>
+            <Link
+              href="/livros"
+              style={{
+                color: "#c9a84c",
+                fontSize: "0.86rem",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              Ver catálogo completo →
+            </Link>
+          </div>
+
+          <div className="destaques-grid">
+            {destaques.map((livro) => (
+              <Link
+                key={livro.id}
+                href={`/livros/${livro.id}`}
+                style={{
+                  textDecoration: "none",
+                  background: "#0d1320",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: "14px",
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  transition: "transform 0.22s ease, border-color 0.22s ease",
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.transform = "translateY(-3px)";
+                  el.style.borderColor = "rgba(201,168,76,0.35)";
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.transform = "translateY(0)";
+                  el.style.borderColor = "rgba(255,255,255,0.08)";
+                }}
+              >
+                <div
+                  style={{
+                    position: "relative",
+                    height: "200px",
+                    background: "#080c14",
+                    borderBottom: "1px solid rgba(255,255,255,0.06)",
+                  }}
+                >
+                  {livro.capaUrl ? (
+                    <Image
+                      src={livro.capaUrl}
+                      alt={livro.titulo}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 768px) 50vw, 270px"
+                      style={{ objectFit: "cover" }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        height: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#9baab8",
+                        fontSize: "0.85rem",
+                      }}
+                    >
+                      Livro PDF
+                    </div>
+                  )}
+                </div>
+                <div style={{ padding: "14px 16px 16px", display: "flex", flexDirection: "column", flex: 1 }}>
+                  <span
+                    style={{
+                      fontSize: "0.7rem",
+                      color: "#9baab8",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    {livro.categoria || "Livro Digital"}
+                  </span>
+                  <h4
+                    style={{
+                      fontSize: "0.95rem",
+                      fontWeight: 700,
+                      color: "#f0f4f8",
+                      lineHeight: 1.3,
+                      margin: "0 0 4px 0",
+                      display: "-webkit-box",
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {livro.titulo}
+                  </h4>
+                  <p
+                    style={{
+                      fontSize: "0.78rem",
+                      color: "#6b7280",
+                      margin: "0 0 12px 0",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {livro.autor}
+                  </p>
+                  <div
+                    style={{
+                      marginTop: "auto",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span style={{ color: "#c9a84c", fontWeight: 800, fontSize: "0.98rem" }}>
+                      {Number(livro.preco || 0).toLocaleString()} MT
+                    </span>
+                    <span style={{ fontSize: "0.78rem", color: "#cbd5e1", fontWeight: 600 }}>
+                      Abrir →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       <style>{`
         .category-section {
-          padding: 60px 40px 80px;
+          padding: 52px 40px 72px;
         }
         .category-grid {
           display: grid;
@@ -297,25 +591,42 @@ export default function CategoryCards() {
           gap: 24px;
         }
         .category-card-img {
-          height: 160px;
+          height: 176px;
+          border-bottom: 1px solid rgba(255,255,255,0.06);
         }
         .category-card-body {
-          background: rgba(15, 20, 30, 0.95);
-          padding: 26px 20px 20px;
+          padding: 20px 22px 20px;
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+        .destaques-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 18px;
+        }
+        @media (max-width: 1024px) {
+          .destaques-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
         }
         @media (max-width: 768px) {
           .category-section {
-            padding: 40px 16px 50px !important;
+            padding: 36px 16px 48px !important;
           }
           .category-grid {
             grid-template-columns: 1fr !important;
             gap: 18px !important;
           }
           .category-card-img {
-            height: 135px !important;
+            height: 158px !important;
           }
           .category-card-body {
-            padding: 22px 16px 16px !important;
+            padding: 18px 16px 16px !important;
+          }
+          .destaques-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px !important;
           }
         }
       `}</style>
